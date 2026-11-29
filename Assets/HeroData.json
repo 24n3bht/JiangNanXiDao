@@ -1,0 +1,21 @@
+[{
+    "heroName":"ShiHu",
+    "initEnergy":200,
+    "Skills":[
+        {
+            "skillEffect":"Damage",
+            "magnitude":10,
+            "targetShape":"OppositeAll",
+            "triggerPhrase":"OnRound"
+        }
+    ]
+},{
+    "heroName":"YangHu",
+    "initEnergy":200,
+    "Skills":[{
+        "skillEffect":"HealAfterDamage",
+        "magnitude":5,
+        "targetShape":"OppositeRow",
+        "triggerPhrase":"OnRound"
+    }]
+}]

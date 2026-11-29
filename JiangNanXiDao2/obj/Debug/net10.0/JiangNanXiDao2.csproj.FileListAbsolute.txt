@@ -1,0 +1,17 @@
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\obj\Debug\net10.0\JiangNanXiDao2.GeneratedMSBuildEditorConfig.editorconfig
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\obj\Debug\net10.0\JiangNanXiDao2.AssemblyInfoInputs.cache
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\obj\Debug\net10.0\JiangNanXiDao2.AssemblyInfo.cs
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\obj\Debug\net10.0\JiangNanXiDao2.csproj.CoreCompileInputs.cache
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\bin\Debug\net10.0\JiangNanXiDao2.exe
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\bin\Debug\net10.0\JiangNanXiDao2.deps.json
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\bin\Debug\net10.0\JiangNanXiDao2.runtimeconfig.json
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\bin\Debug\net10.0\JiangNanXiDao2.dll
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\bin\Debug\net10.0\JiangNanXiDao2.pdb
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\obj\Debug\net10.0\JiangNanXiDao2.dll
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\obj\Debug\net10.0\refint\JiangNanXiDao2.dll
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\obj\Debug\net10.0\JiangNanXiDao2.pdb
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\obj\Debug\net10.0\JiangNanXiDao2.genruntimeconfig.cache
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\obj\Debug\net10.0\ref\JiangNanXiDao2.dll
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\obj\Debug\net10.0\JiangNan.6EEDDA04.Up2Date
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\bin\Debug\net10.0\Newtonsoft.Json.dll
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\obj\Debug\net10.0\JiangNanXiDao2.csproj.AssemblyReference.cache
