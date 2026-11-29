@@ -15,3 +15,4 @@ D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\obj\Debug\net10.0\
 D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\obj\Debug\net10.0\JiangNan.6EEDDA04.Up2Date
 D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\bin\Debug\net10.0\Newtonsoft.Json.dll
 D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\obj\Debug\net10.0\JiangNanXiDao2.csproj.AssemblyReference.cache
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\obj\Debug\net10.0\JiangNanXiDao2.sourcelink.json

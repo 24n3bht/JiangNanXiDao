@@ -29,13 +29,6 @@ namespace JiangNanXiDao2
                 }
             }
         }
-        public void SetPlayerInfos(Player player)
-        {
-            Console.WriteLine("Enter your info to set your account");
-            Console.Write("Enter your name:");
-            string name = Console.ReadLine();
-            player.playername = name;
-        }
         public void InitHandCard(int defaultInitNumber)
         {
             Random handRandom = new Random();
@@ -46,10 +39,6 @@ namespace JiangNanXiDao2
                 handHeroCard.Add(randomHero);
                 cardDeck.Remove(randomHero);
             }
-        }
-        public void SetPlayerDeck(List<HeroCard> heroDeck)
-        {
-            cardDeck = heroDeck;
         }
         public void RandomPickFromDeck()
         {

@@ -18,4 +18,43 @@
         "targetShape":"OppositeRow",
         "triggerPhrase":"OnRound"
     }]
+},{
+   "heroName":"ShiBao",
+   "initEnergy":260,
+   "Skills":[{
+        "skillEffect":"Damage",
+        "triggerPhrase":"OnRound",
+        "magnitude":5,
+        "targetShape":"OppositeCol"
+   },{
+        "skillEffect":"Damage",
+        "triggerPhrase":"OnDamage",
+        "targetShape":"OppositeCol",
+        "magnitude":5
+   }]
+},{
+    "heroName":"WangTanZhi",
+    "initEnergy":180,
+    "Skills":[{
+        "triggerPhrase":"OnRound",
+        "skillEffect":"Heal",
+        "magnitude":20,
+        "targetShape":"SelfAll"
+    }]
+
+},{
+    "heroName":"ZhangHua",
+    "initEnergy":260,
+    "Skills":[{
+        "triggerPhrase":"OnDamage",
+        "targetShape":"SelfCrossShape",
+        "magnitude":10,
+        "skillEffect":"Protect"
+    }]
+},{
+    "heroName":"DuYu",
+    "initEnergy":220
+},{
+    "heroName":"SiMaZhao",
+    "initEnergy":330
 }]

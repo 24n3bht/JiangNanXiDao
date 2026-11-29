@@ -13,11 +13,33 @@ namespace JiangNanXiDao2
         public void InitGame() {
             InitPlayer(player1);
             InitPlayer(player2);
+
+            player1.InitHandCard(Settings.initHandCardNumber);
+            player2.InitHandCard(Settings.initHandCardNumber);
         }
 
         public void InitPlayer(Player player) {
             string heroData = File.ReadAllText(Settings.tempPath);
             player.cardDeck = JsonConvert.DeserializeObject<List<HeroCard>>(heroData);
+        }
+
+        public void ShowBothField()
+        {
+            player1.ShowHeroInField();
+            player2.ShowHeroInField();
+        }
+
+        public void ShowWiner() {
+            player1.CalcTotalEnergy();
+            player2.CalcTotalEnergy();
+            Console.WriteLine(player1._totalEnergyInField > player2._totalEnergyInField ? $"Winner:\t{player1.playername}" : $"Winner:\t{player2.playername}");
+        }
+
+        public void EnterRound() {
+            for (int i = 1; i <= Settings.maxRound; i++) {
+                player1.EnterRound(player1, player2);
+                player2.EnterRound(player2, player1);
+            }
         }
     }
 }
