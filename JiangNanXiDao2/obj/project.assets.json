@@ -55,19 +55,24 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\crrc-pjzx\\.nuget\\packages\\": {}
+    "C:\\Users\\su_au\\.nuget\\packages\\": {},
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\otherwork\\SomethingOrNothing\\JiangNanXiDao2\\JiangNanXiDao2\\JiangNanXiDao2.csproj",
+      "projectUniqueName": "D:\\work\\iceberg\\HelloWorld\\JiangNanXiDao2\\JiangNanXiDao\\JiangNanXiDao2\\JiangNanXiDao2.csproj",
       "projectName": "JiangNanXiDao2",
-      "projectPath": "D:\\otherwork\\SomethingOrNothing\\JiangNanXiDao2\\JiangNanXiDao2\\JiangNanXiDao2.csproj",
-      "packagesPath": "C:\\Users\\crrc-pjzx\\.nuget\\packages\\",
-      "outputPath": "D:\\otherwork\\SomethingOrNothing\\JiangNanXiDao2\\JiangNanXiDao2\\obj\\",
+      "projectPath": "D:\\work\\iceberg\\HelloWorld\\JiangNanXiDao2\\JiangNanXiDao\\JiangNanXiDao2\\JiangNanXiDao2.csproj",
+      "packagesPath": "C:\\Users\\su_au\\.nuget\\packages\\",
+      "outputPath": "D:\\work\\iceberg\\HelloWorld\\JiangNanXiDao2\\JiangNanXiDao\\JiangNanXiDao2\\obj\\",
       "projectStyle": "PackageReference",
+      "fallbackFolders": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+      ],
       "configFilePaths": [
-        "C:\\Users\\crrc-pjzx\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\su_au\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
@@ -94,7 +99,7 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.400"
+      "SdkAnalysisLevel": "11.0.100"
     },
     "frameworks": {
       "net10.0": {
@@ -122,7 +127,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",

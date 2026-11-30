@@ -19,8 +19,9 @@ namespace JiangNanXiDao2
         }
 
         public void InitPlayer(Player player) {
+            var settings = new JsonSerializerSettings { Converters = { new HeroCardJsonConverter() } };
             string heroData = File.ReadAllText(Settings.tempPath);
-            player.cardDeck = JsonConvert.DeserializeObject<List<HeroCard>>(heroData);
+            player.cardDeck = JsonConvert.DeserializeObject<List<HeroCard>>(heroData, settings);
         }
 
         public void ShowBothField()

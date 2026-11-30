@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Runtime.Serialization;
 using System.Text;
@@ -100,6 +101,7 @@ namespace JiangNanXiDao2
 
     class EffectHero : HeroCard
     {
+        public EffectHero() { }
         public EffectHero(string heroName, int initEnergy, List<SkillInfos> skills) : base(heroName, initEnergy)
         {
             this.Skills = skills;
@@ -115,7 +117,7 @@ namespace JiangNanXiDao2
                 if (onRoundSkill.skillEffect == SkillEffect.Damage)
                 {
                     targetUnit.currentHero.currentEnergy -= onRoundSkill.magnitude;
-                    if (targetUnit.currentHero.Skills.FirstOrDefault(s => s.triggerPhrase == TriggerPhrase.OnDamage) != null)
+                    if (targetUnit.currentHero.Skills?.FirstOrDefault(s => s.triggerPhrase == TriggerPhrase.OnDamage) != null)
                     {
                         TriggeredSkill(currentPlayer, counterPlayer, targetUnit, targetUnit.currentHero.Skills.FirstOrDefault(s => s.triggerPhrase == TriggerPhrase.OnDamage));
                     }

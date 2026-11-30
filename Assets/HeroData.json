@@ -1,6 +1,7 @@
 [{
     "heroName":"ShiHu",
     "initEnergy":200,
+    "cardType":"EffectHero",
     "Skills":[
         {
             "skillEffect":"Damage",
@@ -12,6 +13,7 @@
 },{
     "heroName":"YangHu",
     "initEnergy":200,
+    "cardType":"EffectHero",
     "Skills":[{
         "skillEffect":"HealAfterDamage",
         "magnitude":5,
@@ -21,6 +23,7 @@
 },{
    "heroName":"ShiBao",
    "initEnergy":260,
+   "cardType":"EffectHero",
    "Skills":[{
         "skillEffect":"Damage",
         "triggerPhrase":"OnRound",
@@ -35,6 +38,7 @@
 },{
     "heroName":"WangTanZhi",
     "initEnergy":180,
+    "cardType":"EffectHero",
     "Skills":[{
         "triggerPhrase":"OnRound",
         "skillEffect":"Heal",
@@ -45,6 +49,7 @@
 },{
     "heroName":"ZhangHua",
     "initEnergy":260,
+    "cardType":"EffectHero",
     "Skills":[{
         "triggerPhrase":"OnDamage",
         "targetShape":"SelfCrossShape",
@@ -53,8 +58,10 @@
     }]
 },{
     "heroName":"DuYu",
-    "initEnergy":220
+    "initEnergy":220,
+    "cardType":"HeroCard"
 },{
     "heroName":"SiMaZhao",
-    "initEnergy":330
+    "initEnergy":330,
+    "cardType":"HeroCard"
 }]

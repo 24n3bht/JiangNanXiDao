@@ -17,7 +17,6 @@ namespace JiangNanXiDao2
         public HeroCard currentHero;
         public PlayField() {
             position = new FieldPosition();
-            currentHero = new HeroCard();
         }
 
         public override string ToString()
