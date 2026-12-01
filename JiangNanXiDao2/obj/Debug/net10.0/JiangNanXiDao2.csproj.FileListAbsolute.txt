@@ -35,3 +35,4 @@ D:\work\iceberg\HelloWorld\JiangNanXiDao2\JiangNanXiDao\JiangNanXiDao2\obj\Debug
 D:\work\iceberg\HelloWorld\JiangNanXiDao2\JiangNanXiDao\JiangNanXiDao2\obj\Debug\net10.0\JiangNanXiDao2.pdb
 D:\work\iceberg\HelloWorld\JiangNanXiDao2\JiangNanXiDao\JiangNanXiDao2\obj\Debug\net10.0\JiangNanXiDao2.genruntimeconfig.cache
 D:\work\iceberg\HelloWorld\JiangNanXiDao2\JiangNanXiDao\JiangNanXiDao2\obj\Debug\net10.0\ref\JiangNanXiDao2.dll
+D:\otherwork\SomethingOrNothing\JiangNanXiDao2\JiangNanXiDao2\bin\Debug\net10.0\Assets\HeroData.json

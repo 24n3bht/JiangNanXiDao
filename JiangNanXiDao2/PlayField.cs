@@ -11,7 +11,7 @@ namespace JiangNanXiDao2
             public Player ownerPlayer;
             public int FieldNo;
             public int col { get { return FieldNo % 4; } }
-            public int row { get { return (FieldNo - 1) % 4; } }
+            public int row { get { return (FieldNo - 1) / 4; } }
         }
         public FieldPosition position;
         public HeroCard currentHero;

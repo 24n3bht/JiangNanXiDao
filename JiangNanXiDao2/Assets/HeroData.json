@@ -1,0 +1,73 @@
+[{
+    "heroName":"ShiHu",
+    "initEnergy":200,
+    "cardType":"EffectHero",
+    "Skills":[
+        {
+            "skillEffect":"Damage",
+            "magnitude":10,
+            "targetShape":"OppositeAll",
+            "triggerPhrase":"OnRound"
+        }
+    ]
+},{
+    "heroName":"DuYu",
+    "initEnergy":200,
+    "cardType":"EffectHero",
+    "Skills":[{
+        "skillEffect":"HealAfterDamage",
+        "magnitude":5,
+        "targetShape":"OppositeRow",
+        "triggerPhrase":"OnRound"
+    }]
+},{
+   "heroName":"ShiBao",
+   "initEnergy":260,
+   "cardType":"EffectHero",
+   "Skills":[{
+        "skillEffect":"Damage",
+        "triggerPhrase":"OnRound",
+        "magnitude":5,
+        "targetShape":"OppositeCol"
+   },{
+        "skillEffect":"Damage",
+        "triggerPhrase":"OnDamage",
+        "targetShape":"OppositeCol",
+        "magnitude":5
+   }]
+},{
+    "heroName":"WangTanZhi",
+    "initEnergy":180,
+    "cardType":"EffectHero",
+    "Skills":[{
+        "triggerPhrase":"OnRound",
+        "skillEffect":"Heal",
+        "magnitude":20,
+        "targetShape":"SelfAll"
+    }]
+
+},{
+    "heroName":"ZhangHua",
+    "initEnergy":260,
+    "cardType":"EffectHero",
+    "Skills":[{
+        "triggerPhrase":"OnDamage",
+        "targetShape":"SelfCrossShape",
+        "magnitude":5,
+        "skillEffect":"Protect"
+    }]
+},{
+    "heroName":"YangHu",
+    "initEnergy":220,
+    "cardType":"EffectHero",
+    "Skills":[{
+        "triggerPhrase":"OnOppositeDeath",
+        "targetShape":"Self",
+        "magnitude":15,
+        "skillEffect":"Heal"
+    }]
+},{
+    "heroName":"SiMaZhao",
+    "initEnergy":330,
+    "cardType":"HeroCard"
+}]
