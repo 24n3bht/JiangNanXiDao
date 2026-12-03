@@ -11,7 +11,7 @@
         }
     ]
 },{
-    "heroName":"YangHu",
+    "heroName":"DuYu",
     "initEnergy":200,
     "cardType":"EffectHero",
     "Skills":[{
@@ -52,16 +52,34 @@
     "cardType":"EffectHero",
     "Skills":[{
         "triggerPhrase":"OnDamage",
-        "targetShape":"SelfCrossShape",
+        "listenShape":"SelfCrossShape",
         "magnitude":5,
         "skillEffect":"Protect"
     }]
 },{
-    "heroName":"DuYu",
+    "heroName":"YangHu",
     "initEnergy":220,
-    "cardType":"HeroCard"
+    "cardType":"EffectHero",
+    "Skills":[{
+        "triggerPhrase":"OnOppositeDeath",
+        "targetShape":"Self",
+        "magnitude":15,
+        "skillEffect":"Heal",
+        "listenShape":"OppositeAll"
+    }]
 },{
     "heroName":"SiMaZhao",
     "initEnergy":330,
-    "cardType":"HeroCard"
+    "cardType":"EffectHero",
+    "Skills":[{
+        "triggerPhrase":"OnDeploy",
+        "skillEffect":"DrawCard",
+        "magnitude":2
+    },{
+        "triggerPhrase":"OnOppositeHeal",
+        "magnitude":15,
+        "skillEffect":"Damage",
+        "targetShape":"OppositeAll",
+        "listenShape":"OppositeAll"
+    }]
 }]

@@ -13,12 +13,14 @@ namespace JiangNanXiDao2
         public int initEnergy;
         public int currentEnergy;
         public List<SkillInfo> Skills;
+        public PlayField.FieldPosition currentPostion;
         public class SkillInfo
         {
             public SkillEffect skillEffect;
             public int magnitude;
-            public TargetShape targetShape;
-            public TriggerPhrase triggerPhrase;
+            public Shape targetShape;
+            public Trigger triggerPhrase;
+            public Shape listenShape;
         }
         public override string ToString()
         {
@@ -29,70 +31,83 @@ namespace JiangNanXiDao2
         internal void OnDeserialized(StreamingContext streamContent) {
             currentEnergy = initEnergy;
         }
-        public virtual void OnRoundSkill(Player currentPlayer, Player counterPlayer, PlayField playField) { }
-        public static List<PlayField> GetTarget(PlayField triggeredPosition, SkillInfo skillInfo, Player currentPlayer, Player counterPlayer)
+        public virtual void OnRoundSkill(Player currentPlayer, Player counterPlayer) { }
+        public static List<PlayField> GetFields(HeroCard triggeredHero, Shape shpe, Player currentPlayer, Player counterPlayer)
         {
-            Player ownerPlayer = triggeredPosition.position.ownerPlayer;
-            Player oppositePlayer = triggeredPosition.position.ownerPlayer == currentPlayer ? counterPlayer : currentPlayer;
+            Player ownerPlayer = triggeredHero.currentPostion.ownerPlayer;
+            Player oppositePlayer = triggeredHero.currentPostion.ownerPlayer == currentPlayer ? counterPlayer : currentPlayer;
 
             List<PlayField> targetPlayField = new List<PlayField>();
-            if (skillInfo.targetShape == TargetShape.OppositeAll)
+            if (shpe == Shape.OppositeAll)
             {
                 foreach (PlayField targetUnit in oppositePlayer.playerField)
                 {
                     targetPlayField.Add(targetUnit);
                 }
             }
-            else if (skillInfo.targetShape == TargetShape.SelfAll)
+            else if (shpe == Shape.SelfAll)
             {
                 foreach (PlayField targetUnit in ownerPlayer.playerField)
                 {
                     targetPlayField.Add(targetUnit);
                 }
             }
-            else if (skillInfo.targetShape == TargetShape.OppositeRow)
+            else if (shpe == Shape.OppositeRow)
             {
                 foreach (PlayField targetUnit in oppositePlayer.playerField)
                 {
-                    if (targetUnit.position.row == triggeredPosition.position.row)
+                    if (targetUnit.position.row == triggeredHero.currentPostion.row)
                     {
                         targetPlayField.Add(targetUnit);
                     }
                 }
             }
-            else if (skillInfo.targetShape == TargetShape.OppositeCol)
+            else if (shpe == Shape.OppositeCol)
             {
                 foreach (PlayField targetUnit in oppositePlayer.playerField)
                 {
-                    if (targetUnit.position.col == triggeredPosition.position.col)
+                    if (targetUnit.position.col == triggeredHero.currentPostion.col)
                     {
                         targetPlayField.Add(targetUnit);
                     }
                 }
             }
-            else if (skillInfo.targetShape == TargetShape.SelfCrossShape)
+            else if (shpe == Shape.SelfCrossShape)
             {
                 foreach (PlayField targetUnit in ownerPlayer.playerField)
                 {
                     if (targetUnit == null) continue;
-                    int distance = Math.Abs(targetUnit.position.col - triggeredPosition.position.col) + Math.Abs(targetUnit.position.row - triggeredPosition.position.row);
+                    int distance = Math.Abs(targetUnit.position.col - triggeredHero.currentPostion.col) + Math.Abs(targetUnit.position.row - triggeredHero.currentPostion.row);
                     if (distance == 1 || distance == 0)
                     {
                         targetPlayField.Add(targetUnit);
                     }
                 }
             }
-            else if (skillInfo.targetShape == TargetShape.Self) {
-                targetPlayField.Add(triggeredPosition);
+            else if (shpe == Shape.Self) {
+                PlayField currentPostion = ownerPlayer.GetPlayFieldByNo(triggeredHero.currentPostion.FieldNo);
+                targetPlayField.Add(currentPostion);
             }
             return targetPlayField;
         }
 
         public HeroCard() {}
-        public static void HeroDown(PlayField heroDown)
+        public static void HeroDown(PlayField downField, Player currentPlayer, Player counterPlayer)
         {
-            heroDown.position.ownerPlayer.playerHeroTomb.Add(heroDown.currentHero);
-            heroDown.currentHero = null;
+            if (Game.triggerFields.ContainsKey(downField)) {
+                foreach (var trigge in Game.triggerFields[downField]) {
+                    if (trigge.triggerSkill.triggerPhrase == Trigger.OnOppositeDeath && (trigge.card.currentPostion.ownerPlayer != downField.currentHero.currentPostion.ownerPlayer)) {
+                        List<PlayField> skillField = GetFields(trigge.card,trigge.triggerSkill.targetShape, currentPlayer, currentPlayer);
+                        if (trigge.triggerSkill.skillEffect == SkillEffect.Heal) {
+                            foreach (PlayField pField in skillField) {
+                                pField.currentHero.currentEnergy += trigge.triggerSkill.magnitude;
+                            }
+                        }
+                    }
+                }
+            }
+            downField.position.ownerPlayer.playerHeroTomb.Add(downField.currentHero);
+            downField.currentHero = null;
         }
         public virtual HeroCard Clone()
         {
@@ -104,20 +119,20 @@ namespace JiangNanXiDao2
     class EffectHero : HeroCard
     {
         public EffectHero() { }
-        public override void OnRoundSkill(Player currentPlayer, Player counterPlayer, PlayField playField)
+        public override void OnRoundSkill(Player currentPlayer, Player counterPlayer)
         {
-            SkillInfo onRoundSkill = this.Skills.FirstOrDefault(s => s.triggerPhrase == TriggerPhrase.OnRound);
+            SkillInfo onRoundSkill = this.Skills.FirstOrDefault(s => s.triggerPhrase == Trigger.OnRound);
             if (onRoundSkill == null) return;
-            List<PlayField> targetField = GetTarget(playField, onRoundSkill, currentPlayer, counterPlayer);
+            List<PlayField> targetField = GetFields(this, onRoundSkill.targetShape, currentPlayer, counterPlayer);
             foreach (PlayField targetUnit in targetField)
             {
                 if (targetUnit.currentHero == null) continue;
                 if (onRoundSkill.skillEffect == SkillEffect.Damage)
                 {
-                    ExecuteDamage(this, targetUnit, onRoundSkill);
-                    if (targetUnit.currentHero.Skills?.FirstOrDefault(s => s.triggerPhrase == TriggerPhrase.OnDamage) != null)
+                    SkillLib.ExecuteDamage(this, targetUnit, onRoundSkill, currentPlayer, counterPlayer);
+                    if (targetUnit.currentHero.Skills?.FirstOrDefault(s => s.triggerPhrase == Trigger.OnDamage) != null)
                     {
-                        TriggeredSkill(currentPlayer, counterPlayer, targetUnit, targetUnit.currentHero.Skills.FirstOrDefault(s => s.triggerPhrase == TriggerPhrase.OnDamage));
+                        TriggeredSkill(currentPlayer, counterPlayer, targetUnit, targetUnit.currentHero.Skills.FirstOrDefault(s => s.triggerPhrase == Trigger.OnDamage));
                     }
                 }
                 else if (onRoundSkill.skillEffect == SkillEffect.Heal)
@@ -129,34 +144,15 @@ namespace JiangNanXiDao2
                     targetUnit.currentHero.currentEnergy -= onRoundSkill.magnitude;
                     this.currentEnergy += onRoundSkill.magnitude;
                 }
-            }
-        }
-        public static void ExecuteDamage(HeroCard executedHero, PlayField targetField, HeroCard.SkillInfo DamageInfo) {
-            int remainingDamage = DamageInfo.magnitude;
-
-            if (Game.damageListener.Keys.Contains(targetField))
-            {
-                foreach (var trigger in Game.damageListener[targetField])
-                {
-                    remainingDamage -= trigger.protectSkill.magnitude;
-                    if (remainingDamage <= 0)
-                    {
-                        remainingDamage = 0;
-                        break;
-                    }
+                else if (onRoundSkill.skillEffect == SkillEffect.DrawCard) {
+                    SkillLib.DeawCard(currentPlayer, onRoundSkill);
                 }
             }
-            else { }
-            targetField.currentHero.currentEnergy -= remainingDamage;
-
-            if (targetField.currentHero.currentEnergy <= 0) {
-                targetField.currentHero.currentEnergy = 0;
-                HeroDown(targetField);
-            }
         }
+
         public void TriggeredSkill(Player currentPlayer, Player counterPlayer, PlayField triggeredField, SkillInfo skillInfo)
         {
-            List<PlayField> targetHero = GetTarget(triggeredField, skillInfo, currentPlayer, counterPlayer);
+            List<PlayField> targetHero = GetFields(triggeredField.currentHero, skillInfo.targetShape, currentPlayer, counterPlayer);
             if (skillInfo.skillEffect == SkillEffect.Damage)
             {
                 foreach (PlayField heroUnit in targetHero)
@@ -164,12 +160,12 @@ namespace JiangNanXiDao2
                     heroUnit.currentHero.currentEnergy -= skillInfo.magnitude;
                     if (heroUnit.currentHero.currentEnergy <= 0)
                     {
-                        HeroDown(heroUnit);
+                        HeroDown(heroUnit,currentPlayer, counterPlayer);
                     }
 
-                    if (heroUnit.currentHero.Skills.FirstOrDefault(s => s.triggerPhrase == TriggerPhrase.OnDamage) != null && heroUnit.currentHero.currentEnergy > 0)
+                    if (heroUnit.currentHero.Skills.FirstOrDefault(s => s.triggerPhrase == Trigger.OnDamage) != null && heroUnit.currentHero.currentEnergy > 0)
                     {
-                        TriggeredSkill(currentPlayer, counterPlayer, heroUnit, heroUnit.currentHero.Skills.FirstOrDefault(s => s.triggerPhrase == TriggerPhrase.OnDamage));
+                        TriggeredSkill(currentPlayer, counterPlayer, heroUnit, heroUnit.currentHero.Skills.FirstOrDefault(s => s.triggerPhrase == Trigger.OnDamage));
                     }
                 }
             }

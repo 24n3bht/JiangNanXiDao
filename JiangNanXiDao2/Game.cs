@@ -9,8 +9,7 @@ namespace JiangNanXiDao2
     {
         public Player player1;
         public Player player2;
-        public static Dictionary<PlayField, List<(HeroCard card, HeroCard.SkillInfo protectSkill)>> damageListener = new ();
-        public static Dictionary<PlayField, List<(HeroCard card, HeroCard.SkillInfo DeathSkill)>> deathListener = new();
+        public static Dictionary<PlayField, List<(HeroCard card, HeroCard.SkillInfo triggerSkill)>> triggerFields = new ();
         public void InitGame() {
             InitPlayer(player1);
             InitPlayer(player2);
@@ -42,14 +41,11 @@ namespace JiangNanXiDao2
         }
 
         public void InitPlayerHandCard(Player player) {
-            for (int i = 0; i < Settings.initHandCardNumber; i++)
-            {
-                DrawCard(player, Settings.initDrawingCardNumber);
-            }
+            DrawCard(player, Settings.initHandCardNumber);
         }
 
         public void DrawCard(Player currentPlayer, int drawNumber) {
-            for (int i = 1; i <= drawNumber; i++) {
+            for (int i = 0; i < drawNumber; i++) {
                 currentPlayer.handHeroCard.Add(currentPlayer.cardDeck[0]);
                 currentPlayer.cardDeck.RemoveAt(0);
             }
@@ -90,7 +86,7 @@ namespace JiangNanXiDao2
             foreach (PlayField playerField in currentPlayer.playerField)
             {
                 if (playerField.currentHero == null) continue;
-                playerField.currentHero.OnRoundSkill(currentPlayer, counterPlayer, playerField);
+                playerField.currentHero.OnRoundSkill(currentPlayer, counterPlayer);
             }
         }
 
@@ -105,24 +101,20 @@ namespace JiangNanXiDao2
                 {
                     currentPlayer.handHeroCard.Remove(selectedHero);
                     PlayField selectedField = currentPlayer.GetPlayFieldByNo(selectNo);
-                    
+                    selectedHero.currentPostion = selectedField.position;
+
                     //如果之前有Hero,直接把Hero置入墓地
-                    if (selectedField.currentHero != null) HeroCard.HeroDown(selectedField);
+                    if (selectedField.currentHero != null) HeroCard.HeroDown(selectedField, currentPlayer, counterPlayer);
                     selectedField.currentHero = selectedHero;
 
-                    //配置保护信息
-                    if (selectedHero.Skills?.FirstOrDefault(s => s.skillEffect == SkillEffect.Protect) != null)
-                    {
-                        HeroCard.SkillInfo? protectSkill = selectedHero.Skills.FirstOrDefault(s => s.skillEffect == SkillEffect.Protect);
-                        List<PlayField> protectionField = HeroCard.GetTarget(selectedField, protectSkill, currentPlayer, counterPlayer);
-                        foreach (PlayField playField in protectionField)
-                        {
-                            if (!damageListener.ContainsKey(playField))
-                            {
-                                damageListener[playField] = new();
-                            }
-                            damageListener[playField].Add((selectedHero, protectSkill));
-                        }
+                    //配置监听信息
+                    GenerateListenField(selectedHero, selectedField, currentPlayer, counterPlayer, Trigger.OnDamage);
+                    GenerateListenField(selectedHero, selectedField, currentPlayer, counterPlayer, Trigger.OnOppositeDeath);
+
+                    //触发部署技能
+                    var triggerContext = SkillLib.GetTriggeredSkill(selectedHero, Trigger.OnDeploy);
+                    if (triggerContext.isHeroHasSkill) {
+                        SkillLib.SkillDatabase[triggerContext.triggeredSkill.skillEffect](currentPlayer,triggerContext.triggeredSkill);
                     }
                     break;
                 }
@@ -130,6 +122,21 @@ namespace JiangNanXiDao2
             currentPlayer.ShowHeroInField();
         }
 
+        public void GenerateListenField(HeroCard selectedHero, PlayField selectedField, Player currentPlayer, Player counterPlayer, Trigger trigger) {
+            HeroCard.SkillInfo? triggeredSkill = selectedHero.Skills.FirstOrDefault(s => s.triggerPhrase == trigger);
+            if (triggeredSkill != null)
+            {
+                List<PlayField> listenFields = HeroCard.GetFields(selectedField.currentHero, triggeredSkill.listenShape, currentPlayer, counterPlayer);
+                foreach (PlayField playField in listenFields)
+                {
+                    if (!triggerFields.ContainsKey(playField))
+                    {
+                        triggerFields[playField] = new();
+                    }
+                    triggerFields[playField].Add((selectedHero, triggeredSkill));
+                }
+            }
+        }
         public HeroCard SelectCardFromHand(Player currentPlayer)
         {
             HeroCard selectedHero = new HeroCard();
