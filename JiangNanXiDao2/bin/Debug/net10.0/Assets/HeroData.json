@@ -71,15 +71,17 @@
     "heroName":"SiMaZhao",
     "initEnergy":330,
     "cardType":"EffectHero",
-    "Skills":[{
-        "triggerPhrase":"OnDeploy",
-        "skillEffect":"DrawCard",
-        "magnitude":2
-    },{
-        "triggerPhrase":"OnOppositeHeal",
-        "magnitude":15,
-        "skillEffect":"Damage",
-        "targetShape":"OppositeAll",
-        "listenShape":"OppositeAll"
-    }]
+  "Skills": [
+    {
+      "triggerPhrase": "OnDeploy",
+      "skillEffect": "DrawCard",
+      "magnitude": 2
+    },
+    {
+      "triggerPhrase": "OnDamage",
+      "magnitude": 15,
+      "skillEffect": "AddMagnitude",
+      "listenShape": "SelfNineCeilSqure"
+    }
+  ]
 }]

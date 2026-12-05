@@ -101,20 +101,22 @@ namespace JiangNanXiDao2
                 {
                     currentPlayer.handHeroCard.Remove(selectedHero);
                     PlayField selectedField = currentPlayer.GetPlayFieldByNo(selectNo);
-                    selectedHero.currentPostion = selectedField.position;
+                    selectedHero.currentPosition = selectedField.position;
 
                     //如果之前有Hero,直接把Hero置入墓地
                     if (selectedField.currentHero != null) HeroCard.HeroDown(selectedField, currentPlayer, counterPlayer);
                     selectedField.currentHero = selectedHero;
 
                     //配置监听信息
-                    GenerateListenField(selectedHero, selectedField, currentPlayer, counterPlayer, Trigger.OnDamage);
-                    GenerateListenField(selectedHero, selectedField, currentPlayer, counterPlayer, Trigger.OnOppositeDeath);
+                    foreach (HeroCard.SkillInfo skill in selectedHero.Skills) {
+                        GenerateListenField(selectedHero, selectedField, currentPlayer, counterPlayer, skill.triggerPhrase);
+                    }
 
                     //触发部署技能
                     var triggerContext = SkillLib.GetTriggeredSkill(selectedHero, Trigger.OnDeploy);
+                    EventInfos deployInfos = new EventInfos(currentPlayer, currentPlayer, triggerContext.triggeredSkill,selectedHero);
                     if (triggerContext.isHeroHasSkill) {
-                        SkillLib.SkillDatabase[triggerContext.triggeredSkill.skillEffect](currentPlayer,triggerContext.triggeredSkill);
+                        SkillLib.SkillDatabase[triggerContext.triggeredSkill.skillEffect](deployInfos);
                     }
                     break;
                 }
@@ -126,7 +128,7 @@ namespace JiangNanXiDao2
             HeroCard.SkillInfo? triggeredSkill = selectedHero.Skills.FirstOrDefault(s => s.triggerPhrase == trigger);
             if (triggeredSkill != null)
             {
-                List<PlayField> listenFields = HeroCard.GetFields(selectedField.currentHero, triggeredSkill.listenShape, currentPlayer, counterPlayer);
+                List<PlayField> listenFields = SkillLib.GetFields(selectedField.currentHero, triggeredSkill.listenShape, currentPlayer, counterPlayer);
                 foreach (PlayField playField in listenFields)
                 {
                     if (!triggerFields.ContainsKey(playField))

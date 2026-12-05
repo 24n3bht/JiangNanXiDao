@@ -7,50 +7,68 @@ namespace JiangNanXiDao2
 {
     public static class SkillLib
     {
-        internal static Dictionary<SkillEffect, Action<Player, HeroCard.SkillInfo>> SkillDatabase = new Dictionary<SkillEffect, Action<Player, HeroCard.SkillInfo>>() {
-            { SkillEffect.DrawCard, DeawCard }
+        internal static Dictionary<SkillEffect, Action<EventInfos>> SkillDatabase = new () {
+            { SkillEffect.DrawCard, DeawCard },
+            { SkillEffect.Heal, Heal},
+            { SkillEffect.Damage, Damage},
+            { SkillEffect.HealAfterDamage, HealAfterDamage}
         };
 
-        internal static void ExecuteHeal(List<PlayField> targetField, int magnitude) {
-            foreach (PlayField heroField in targetField) {
-                heroField.currentHero.currentEnergy += magnitude;
+        internal static void Heal(EventInfos eventInfos) {
+            foreach (PlayField heroField in eventInfos.targetField) {
+                if (heroField.currentHero == null) continue;
+                heroField.currentHero.currentEnergy += eventInfos.triggeredSkill.magnitude;
             }
         }
 
-        internal static void ExecuteDamage(HeroCard executedHero, PlayField targetField, HeroCard.SkillInfo DamageInfo, Player currentPlayer, Player counterPlayer)
+        internal static void HealAfterDamage(EventInfos eventInfos) {
+            foreach (PlayField playField in eventInfos.targetField) {
+                if (playField.currentHero == null) continue;
+                playField.currentHero.currentEnergy -= eventInfos.triggeredSkill.magnitude;
+                eventInfos.executeHero.currentEnergy += eventInfos.triggeredSkill.magnitude;
+            }
+        }
+        internal static void Damage(EventInfos eventInfos)
         {
-            int remainingDamage = DamageInfo.magnitude;
-
-            if (Game.triggerFields.Keys.Contains(targetField))
-            {
-                foreach (var trigger in Game.triggerFields[targetField])
+            int remainingDamage = eventInfos.triggeredSkill.magnitude;
+            foreach (PlayField playField in eventInfos.targetField) {
+                if (playField.currentHero == null) continue;
+                if (Game.triggerFields.Keys.Contains(playField))
                 {
-                    if (trigger.triggerSkill.skillEffect == SkillEffect.Protect) remainingDamage -= trigger.triggerSkill.magnitude;
-                    if (remainingDamage <= 0)
+                    foreach (var trigger in Game.triggerFields[playField])
                     {
-                        remainingDamage = 0;
-                        break;
+                        if (trigger.triggerSkill.skillEffect == SkillEffect.Protect) remainingDamage -= trigger.triggerSkill.magnitude;
+                        if (remainingDamage <= 0)
+                        {
+                            remainingDamage = 0;
+                            break;
+                        }
                     }
                 }
-            }
-            targetField.currentHero.currentEnergy -= remainingDamage;
+                playField.currentHero.currentEnergy -= remainingDamage;
 
-            if (targetField.currentHero.currentEnergy <= 0)
-            {
-                targetField.currentHero.currentEnergy = 0;
-                HeroCard.HeroDown(targetField, currentPlayer, counterPlayer);
+                if (playField.currentHero.Skills?.FirstOrDefault(s => s.triggerPhrase == Trigger.OnDamage) != null)
+                {
+                    EffectHero.TriggeredSkill(eventInfos);
+                }
+
+                if (playField.currentHero.currentEnergy <= 0)
+                {
+                    playField.currentHero.currentEnergy = 0;
+                    HeroCard.HeroDown(playField, eventInfos.currentPlayer, eventInfos.counterPlayer);
+                }
             }
         }
 
-        internal static void DeawCard(Player currentPlayer, HeroCard.SkillInfo skillInfo) {
+        internal static void DeawCard(EventInfos eventInfos) {
             List<HeroCard> drawedCards = new List<HeroCard>();
-            for (int i = 0; i < skillInfo.magnitude; i++) {
-                if (currentPlayer.cardDeck.Count <= 0) break;
-                drawedCards.Add(currentPlayer.cardDeck[0]);
-                currentPlayer.cardDeck.RemoveAt(0);
+            for (int i = 0; i < eventInfos.triggeredSkill.magnitude; i++) {
+                if (eventInfos.currentPlayer.cardDeck.Count <= 0) break;
+                drawedCards.Add(eventInfos.currentPlayer.cardDeck[0]);
+                eventInfos.currentPlayer.cardDeck.RemoveAt(0);
             }
-            if (drawedCards.Count < skillInfo.magnitude) Console.WriteLine($"Drawed {drawedCards.Count}");
-            currentPlayer.handHeroCard.AddRange(drawedCards);
+            if (drawedCards.Count < eventInfos.triggeredSkill.magnitude) Console.WriteLine($"Drawed {drawedCards.Count}");
+            eventInfos.currentPlayer.handHeroCard.AddRange(drawedCards);
         }
 
         internal static (HeroCard.SkillInfo triggeredSkill, bool isHeroHasSkill) GetTriggeredSkill(HeroCard triggeredHero, Trigger triggerEvent) {
@@ -59,6 +77,73 @@ namespace JiangNanXiDao2
             if (triggeredSkill != null) isHeroHasSkill = true;
 
             return (triggeredSkill, isHeroHasSkill);
+        }
+
+        internal static List<PlayField> GetFields(HeroCard triggeredHero, Shape shape, Player currentPlayer, Player counterPlayer)
+        {
+            Player ownerPlayer = triggeredHero.currentPosition.ownerPlayer;
+            Player oppositePlayer = triggeredHero.currentPosition.ownerPlayer == currentPlayer ? counterPlayer : currentPlayer;
+
+            List<PlayField> targetPlayField = new List<PlayField>();
+            if (shape == Shape.OppositeAll)
+            {
+                foreach (PlayField targetUnit in oppositePlayer.playerField)
+                {
+                    targetPlayField.Add(targetUnit);
+                }
+            }
+            else if (shape == Shape.SelfAll)
+            {
+                foreach (PlayField targetUnit in ownerPlayer.playerField)
+                {
+                    targetPlayField.Add(targetUnit);
+                }
+            }
+            else if (shape == Shape.OppositeRow)
+            {
+                foreach (PlayField targetUnit in oppositePlayer.playerField)
+                {
+                    if (targetUnit.position.row == triggeredHero.currentPosition.row)
+                    {
+                        targetPlayField.Add(targetUnit);
+                    }
+                }
+            }
+            else if (shape == Shape.OppositeCol)
+            {
+                foreach (PlayField targetUnit in oppositePlayer.playerField)
+                {
+                    if (targetUnit.position.col == triggeredHero.currentPosition.col)
+                    {
+                        targetPlayField.Add(targetUnit);
+                    }
+                }
+            }
+            else if (shape == Shape.SelfCrossShape)
+            {
+                foreach (PlayField targetUnit in ownerPlayer.playerField)
+                {
+                    if (targetUnit == null) continue;
+                    int distance = Math.Abs(targetUnit.position.col - triggeredHero.currentPosition.col) + Math.Abs(targetUnit.position.row - triggeredHero.currentPosition.row);
+                    if (distance == 1 || distance == 0)
+                    {
+                        targetPlayField.Add(targetUnit);
+                    }
+                }
+            }
+            else if (shape == Shape.Self)
+            {
+                PlayField currentPostion = ownerPlayer.GetPlayFieldByNo(triggeredHero.currentPosition.FieldNo);
+                targetPlayField.Add(currentPostion);
+            }
+            else if (shape == Shape.SelfNineCeilSqure) {
+                foreach (PlayField playField in ownerPlayer.playerField) {
+                    if (Math.Abs(triggeredHero.currentPosition.col - playField.position.col) <= 1 && Math.Abs(triggeredHero.currentPosition.row - playField.position.row) <= 1) {
+                        targetPlayField.Add(playField);
+                    }
+                }
+            }
+            return targetPlayField;
         }
     }
 }
