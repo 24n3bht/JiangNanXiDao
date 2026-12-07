@@ -25,9 +25,7 @@ namespace JiangNanXiDao2
                 Console.WriteLine();
             }
         }
-        public PlayField GetPlayFieldByNo(int fieldNo) {
-            return this.playerField[(fieldNo - 1) / 4, (fieldNo - 1) % 4];
-        }
+
         public void ShowHandCard()
         {
             for (int i = 0; i < handHeroCard.Count; i++)

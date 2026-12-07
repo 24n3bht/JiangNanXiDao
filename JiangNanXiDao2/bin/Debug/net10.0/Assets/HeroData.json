@@ -33,8 +33,9 @@
         "skillEffect":"Damage",
         "triggerPhrase":"OnDamage",
         "targetShape":"OppositeCol",
-        "magnitude":5
-   }]
+        "magnitude":5,
+        "listenShape":"Self"
+     }]
 },{
     "heroName":"WangTanZhi",
     "initEnergy":180,
@@ -78,7 +79,7 @@
       "magnitude": 2
     },
     {
-      "triggerPhrase": "OnDamage",
+      "triggerPhrase": "ListenDamage",
       "magnitude": 15,
       "skillEffect": "AddMagnitude",
       "listenShape": "SelfNineCeilSqure"

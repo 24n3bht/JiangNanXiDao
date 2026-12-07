@@ -100,7 +100,7 @@ namespace JiangNanXiDao2
                 if (int.TryParse(selectedFieldNostring, out int selectNo) && selectNo >= 1 && selectNo <= 12)
                 {
                     currentPlayer.handHeroCard.Remove(selectedHero);
-                    PlayField selectedField = currentPlayer.GetPlayFieldByNo(selectNo);
+                    PlayField selectedField = ToolKits.GetPlayFieldByNo(currentPlayer, selectNo);
                     selectedHero.currentPosition = selectedField.position;
 
                     //如果之前有Hero,直接把Hero置入墓地
@@ -126,9 +126,9 @@ namespace JiangNanXiDao2
 
         public void GenerateListenField(HeroCard selectedHero, PlayField selectedField, Player currentPlayer, Player counterPlayer, Trigger trigger) {
             HeroCard.SkillInfo? triggeredSkill = selectedHero.Skills.FirstOrDefault(s => s.triggerPhrase == trigger);
-            if (triggeredSkill != null)
+            if (triggeredSkill!=null && triggeredSkill.listenShape is Shape triggerListener)
             {
-                List<PlayField> listenFields = SkillLib.GetFields(selectedField.currentHero, triggeredSkill.listenShape, currentPlayer, counterPlayer);
+                List<PlayField> listenFields = SkillLib.GetFields(selectedField.currentHero, triggerListener, currentPlayer, counterPlayer);
                 foreach (PlayField playField in listenFields)
                 {
                     if (!triggerFields.ContainsKey(playField))

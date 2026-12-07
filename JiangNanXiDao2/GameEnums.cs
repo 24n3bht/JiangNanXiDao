@@ -11,12 +11,13 @@ namespace JiangNanXiDao2
     }
 
     // 怪兽目标枚举
-    public enum Shape { OppositeAll , SelfAll , OppositeRow , OppositeCol,
-        SelfCrossShape, Self, SelfNineCeilSqure,
+    public enum Shape { OppositeAll , OppositeRow , OppositeCol, OppositeCrossShape,
+        SelfAll, SelfCol, SelfCrossShape, Self, SelfNineCeilSqure,
 
          TombOne
     }
 
     // 技能触发阶段枚举
-    public enum Trigger { OnRound, OnDamage, OnOppositeDeath, OnDeath, OnOppositeHeal ,OnDeploy}
+    public enum Trigger { OnRound, OnDamage, OnOppositeDeath, OnDeath, OnOppositeHeal ,OnDeploy, 
+        ListenDamage }
 }

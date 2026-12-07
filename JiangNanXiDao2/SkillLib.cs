@@ -31,6 +31,13 @@ namespace JiangNanXiDao2
         internal static void Damage(EventInfos eventInfos)
         {
             int remainingDamage = eventInfos.triggeredSkill.magnitude;
+            PlayField executeHeroField = ToolKits.GetPlayFieldByNo(eventInfos.executeHero.currentPosition.ownerPlayer, eventInfos.executeHero.currentPosition.FieldNo);
+            if (Game.triggerFields.ContainsKey(executeHeroField)) {
+                foreach (var triggerContext in Game.triggerFields[executeHeroField]) {
+                    if (triggerContext.triggerSkill.skillEffect == SkillEffect.AddMagnitude) remainingDamage += triggerContext.triggerSkill.magnitude;
+                }
+            }
+            
             foreach (PlayField playField in eventInfos.targetField) {
                 if (playField.currentHero == null) continue;
                 if (Game.triggerFields.Keys.Contains(playField))
@@ -47,15 +54,23 @@ namespace JiangNanXiDao2
                 }
                 playField.currentHero.currentEnergy -= remainingDamage;
 
-                if (playField.currentHero.Skills?.FirstOrDefault(s => s.triggerPhrase == Trigger.OnDamage) != null)
-                {
-                    EffectHero.TriggeredSkill(eventInfos);
-                }
-
                 if (playField.currentHero.currentEnergy <= 0)
                 {
                     playField.currentHero.currentEnergy = 0;
                     HeroCard.HeroDown(playField, eventInfos.currentPlayer, eventInfos.counterPlayer);
+                    return;
+                }
+
+                if (Game.triggerFields.ContainsKey(playField)) {
+                    foreach (var trigger in Game.triggerFields[playField]) {
+                        if (trigger.triggerSkill.skillEffect == SkillEffect.Damage) {
+                            HeroCard.SkillInfo triggeredSkill = playField.currentHero.Skills.FirstOrDefault(s => s.skillEffect == SkillEffect.Damage);
+                            if (triggeredSkill == null) continue;
+                            List<PlayField> targetField = GetFields(playField.currentHero, triggeredSkill.targetShape, eventInfos.currentPlayer, eventInfos.counterPlayer);
+                            EventInfos damageInfo = new EventInfos(eventInfos.currentPlayer, eventInfos.counterPlayer, triggeredSkill,playField.currentHero,targetField);
+                            Damage(damageInfo);
+                        }
+                    }
                 }
             }
         }
@@ -133,7 +148,7 @@ namespace JiangNanXiDao2
             }
             else if (shape == Shape.Self)
             {
-                PlayField currentPostion = ownerPlayer.GetPlayFieldByNo(triggeredHero.currentPosition.FieldNo);
+                PlayField currentPostion = ToolKits.GetPlayFieldByNo(ownerPlayer, triggeredHero.currentPosition.FieldNo);
                 targetPlayField.Add(currentPostion);
             }
             else if (shape == Shape.SelfNineCeilSqure) {

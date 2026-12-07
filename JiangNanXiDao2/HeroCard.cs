@@ -20,7 +20,7 @@ namespace JiangNanXiDao2
             public int magnitude;
             public Shape targetShape;
             public Trigger triggerPhrase;
-            public Shape listenShape;
+            public Shape ?  listenShape { get; set; } 
         }
         public override string ToString()
         {
@@ -62,33 +62,12 @@ namespace JiangNanXiDao2
         public EffectHero() { }
         public override void OnRoundSkill(Player currentPlayer, Player counterPlayer)
         {
-            SkillInfo onRoundSkill = this.Skills.FirstOrDefault(s => s.triggerPhrase == Trigger.OnRound);
+            SkillInfo onRoundSkill = Skills.FirstOrDefault(s => s.triggerPhrase == Trigger.OnRound);
             if (onRoundSkill == null) return;
 
             List<PlayField> targetField = SkillLib.GetFields(this, onRoundSkill.targetShape, currentPlayer, counterPlayer);
             EventInfos onRoundInfo = new EventInfos(currentPlayer, counterPlayer, onRoundSkill, this,targetField);
             SkillLib.SkillDatabase[onRoundSkill.skillEffect](onRoundInfo);
-        }
-
-        public static void TriggeredSkill(EventInfos eventInfos)
-        {
-            List<PlayField> targetHero = SkillLib.GetFields(eventInfos.executeHero, eventInfos.triggeredSkill.targetShape, eventInfos.currentPlayer, eventInfos.counterPlayer);
-            if (eventInfos.triggeredSkill.skillEffect == SkillEffect.Damage)
-            {
-                foreach (PlayField heroUnit in targetHero)
-                {
-                    heroUnit.currentHero.currentEnergy -= eventInfos.triggeredSkill.magnitude;
-                    if (heroUnit.currentHero.currentEnergy <= 0)
-                    {
-                        HeroDown(heroUnit, eventInfos.currentPlayer, eventInfos.counterPlayer);
-                    }
-
-                    if (heroUnit.currentHero.Skills.FirstOrDefault(s => s.triggerPhrase == Trigger.OnDamage) != null && heroUnit.currentHero.currentEnergy > 0)
-                    {
-                        TriggeredSkill(eventInfos);
-                    }
-                }
-            }
         }
     }
 }
