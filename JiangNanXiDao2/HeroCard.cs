@@ -37,13 +37,16 @@ namespace JiangNanXiDao2
         {
             if (Game.triggerFields.ContainsKey(downField)) {
                 foreach (var trigge in Game.triggerFields[downField]) {
-                    if (trigge.triggerSkill.triggerPhrase == Trigger.OnOppositeDeath && (trigge.card.currentPosition.ownerPlayer != downField.currentHero.currentPosition.ownerPlayer)) {
-                        List<PlayField> skillField = SkillLib.GetFields(trigge.card,trigge.triggerSkill.targetShape, currentPlayer, currentPlayer);
-                        if (trigge.triggerSkill.skillEffect == SkillEffect.Heal) {
-                            foreach (PlayField pField in skillField) {
-                                pField.currentHero.currentEnergy += trigge.triggerSkill.magnitude;
-                            }
-                        }
+                    if (trigge.triggerSkill.triggerPhrase == Trigger.OnOppositeDeath && (trigge.card.currentPosition.ownerPlayer != downField.currentHero.currentPosition.ownerPlayer))
+                    {
+                        List<PlayField> effectedField = SkillLib.GetFields(trigge.card, trigge.triggerSkill.targetShape, currentPlayer,counterPlayer);
+                        EventInfos oppositeDownEvent = new EventInfos(currentPlayer, counterPlayer, trigge.triggerSkill, trigge.card, effectedField);
+                        SkillLib.SkillDatabase[trigge.triggerSkill.skillEffect](oppositeDownEvent);
+                    }
+                    else if (trigge.triggerSkill.triggerPhrase == Trigger.OnSelfDeath && (trigge.card.currentPosition.ownerPlayer == downField.position.ownerPlayer)) {
+                        List<PlayField> effectedField = SkillLib.GetFields(trigge.card, trigge.triggerSkill.targetShape, currentPlayer, counterPlayer);
+                        EventInfos selfDownEvent = new EventInfos(currentPlayer, counterPlayer, trigge.triggerSkill, trigge.card, effectedField);
+                        SkillLib.SkillDatabase[trigge.triggerSkill.skillEffect](selfDownEvent);
                     }
                 }
             }

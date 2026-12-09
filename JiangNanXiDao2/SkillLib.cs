@@ -11,7 +11,8 @@ namespace JiangNanXiDao2
             { SkillEffect.DrawCard, DeawCard },
             { SkillEffect.Heal, Heal},
             { SkillEffect.Damage, Damage},
-            { SkillEffect.HealAfterDamage, HealAfterDamage}
+            { SkillEffect.HealAfterDamage, HealAfterDamage},
+            { SkillEffect.AddMagnitude, AddMagnitude }
         };
 
         internal static void Heal(EventInfos eventInfos) {
@@ -34,25 +35,26 @@ namespace JiangNanXiDao2
             PlayField executeHeroField = ToolKits.GetPlayFieldByNo(eventInfos.executeHero.currentPosition.ownerPlayer, eventInfos.executeHero.currentPosition.FieldNo);
             if (Game.triggerFields.ContainsKey(executeHeroField)) {
                 foreach (var triggerContext in Game.triggerFields[executeHeroField]) {
-                    if (triggerContext.triggerSkill.skillEffect == SkillEffect.AddMagnitude) remainingDamage += triggerContext.triggerSkill.magnitude;
+                    if (triggerContext.triggerSkill.skillEffect == SkillEffect.AddDamage) remainingDamage += triggerContext.triggerSkill.magnitude;
                 }
             }
             
             foreach (PlayField playField in eventInfos.targetField) {
+                int damageOnHero = remainingDamage;
                 if (playField.currentHero == null) continue;
                 if (Game.triggerFields.Keys.Contains(playField))
                 {
                     foreach (var trigger in Game.triggerFields[playField])
                     {
-                        if (trigger.triggerSkill.skillEffect == SkillEffect.Protect) remainingDamage -= trigger.triggerSkill.magnitude;
-                        if (remainingDamage <= 0)
+                        if (trigger.triggerSkill.skillEffect == SkillEffect.Protect) damageOnHero -= trigger.triggerSkill.magnitude;
+                        if (damageOnHero <= 0)
                         {
-                            remainingDamage = 0;
+                            damageOnHero = 0;
                             break;
                         }
                     }
                 }
-                playField.currentHero.currentEnergy -= remainingDamage;
+                playField.currentHero.currentEnergy -= damageOnHero;
 
                 if (playField.currentHero.currentEnergy <= 0)
                 {
@@ -86,6 +88,20 @@ namespace JiangNanXiDao2
             eventInfos.currentPlayer.handHeroCard.AddRange(drawedCards);
         }
 
+
+        internal static void AddMagnitude(EventInfos eventinfos)
+        {
+            foreach (PlayField fieldUnit in eventinfos.targetField) {
+                if (fieldUnit.currentHero == null) continue;
+                foreach (HeroCard.SkillInfo skill in fieldUnit.currentHero.Skills) {
+                    if (skill.skillEffect == SkillEffect.Damage || skill.skillEffect == SkillEffect.Heal || skill.skillEffect == SkillEffect.HealAfterDamage) {
+                        skill.magnitude += eventinfos.triggeredSkill.magnitude;
+                    }
+                }
+            }
+        }
+
+
         internal static (HeroCard.SkillInfo triggeredSkill, bool isHeroHasSkill) GetTriggeredSkill(HeroCard triggeredHero, Trigger triggerEvent) {
             HeroCard.SkillInfo triggeredSkill = triggeredHero.Skills.FirstOrDefault(s => s.triggerPhrase == triggerEvent);
             bool isHeroHasSkill = false;
@@ -94,71 +110,66 @@ namespace JiangNanXiDao2
             return (triggeredSkill, isHeroHasSkill);
         }
 
+
         internal static List<PlayField> GetFields(HeroCard triggeredHero, Shape shape, Player currentPlayer, Player counterPlayer)
         {
             Player ownerPlayer = triggeredHero.currentPosition.ownerPlayer;
             Player oppositePlayer = triggeredHero.currentPosition.ownerPlayer == currentPlayer ? counterPlayer : currentPlayer;
+            PlayField.FieldPosition currentPosition = triggeredHero.currentPosition;
 
-            List<PlayField> targetPlayField = new List<PlayField>();
-            if (shape == Shape.OppositeAll)
+            List<PlayField> gettedField = new List<PlayField>();
+            switch (shape)
             {
-                foreach (PlayField targetUnit in oppositePlayer.playerField)
-                {
-                    targetPlayField.Add(targetUnit);
-                }
-            }
-            else if (shape == Shape.SelfAll)
-            {
-                foreach (PlayField targetUnit in ownerPlayer.playerField)
-                {
-                    targetPlayField.Add(targetUnit);
-                }
-            }
-            else if (shape == Shape.OppositeRow)
-            {
-                foreach (PlayField targetUnit in oppositePlayer.playerField)
-                {
-                    if (targetUnit.position.row == triggeredHero.currentPosition.row)
-                    {
-                        targetPlayField.Add(targetUnit);
+                case Shape.OppositeAll:
+                    foreach (PlayField fieldUnit in oppositePlayer.playerField) {
+                        gettedField.Add(fieldUnit);
                     }
-                }
-            }
-            else if (shape == Shape.OppositeCol)
-            {
-                foreach (PlayField targetUnit in oppositePlayer.playerField)
-                {
-                    if (targetUnit.position.col == triggeredHero.currentPosition.col)
-                    {
-                        targetPlayField.Add(targetUnit);
+                    break;
+                case Shape.OppositeRow:
+                    foreach (PlayField fieldUnit in oppositePlayer.playerField) {
+                        if (fieldUnit.position.row == currentPosition.row) gettedField.Add(fieldUnit);
                     }
-                }
-            }
-            else if (shape == Shape.SelfCrossShape)
-            {
-                foreach (PlayField targetUnit in ownerPlayer.playerField)
-                {
-                    if (targetUnit == null) continue;
-                    int distance = Math.Abs(targetUnit.position.col - triggeredHero.currentPosition.col) + Math.Abs(targetUnit.position.row - triggeredHero.currentPosition.row);
-                    if (distance == 1 || distance == 0)
-                    {
-                        targetPlayField.Add(targetUnit);
+                    break;
+                case Shape.OppositeCol:
+                    foreach (PlayField fieldUnit in oppositePlayer.playerField) {
+                        if (fieldUnit.position.col == currentPosition.col) gettedField.Add(fieldUnit);
                     }
-                }
-            }
-            else if (shape == Shape.Self)
-            {
-                PlayField currentPostion = ToolKits.GetPlayFieldByNo(ownerPlayer, triggeredHero.currentPosition.FieldNo);
-                targetPlayField.Add(currentPostion);
-            }
-            else if (shape == Shape.SelfNineCeilSqure) {
-                foreach (PlayField playField in ownerPlayer.playerField) {
-                    if (Math.Abs(triggeredHero.currentPosition.col - playField.position.col) <= 1 && Math.Abs(triggeredHero.currentPosition.row - playField.position.row) <= 1) {
-                        targetPlayField.Add(playField);
+                    break;
+                case Shape.OppositeCrossShape:
+                    foreach (PlayField fieldUnit in oppositePlayer.playerField) {
+                        if (fieldUnit == null) continue;
+                        if ((Math.Abs(fieldUnit.position.col - currentPosition.col) + Math.Abs(fieldUnit.position.row - currentPosition.row)) <= 1) gettedField.Add(fieldUnit);
                     }
-                }
+                    break;
+                case Shape.SelfAll:
+                    foreach (PlayField fieldUnit in ownerPlayer.playerField) {
+                        gettedField.Add(fieldUnit);
+                    }
+                    break;
+                case Shape.SelfCol:
+                    foreach (PlayField fieldUnit in ownerPlayer.playerField) {
+                        if (fieldUnit.position.col == currentPosition.col) gettedField.Add(fieldUnit);
+                    }
+                    break;
+                case Shape.SelfCrossShape:
+                    foreach (PlayField fieldUnit in ownerPlayer.playerField) {
+                        if ((Math.Abs(fieldUnit.position.col - currentPosition.col) + Math.Abs(fieldUnit.position.row - currentPosition.row)) <= 1) gettedField.Add(fieldUnit);
+                    }
+                    break;
+                case Shape.Self:
+                    gettedField.Add(ToolKits.GetPlayFieldByNo(ownerPlayer, currentPosition.FieldNo));
+                    break;
+                case Shape.SelfNineCeilSqure:
+                    foreach (PlayField fieldUnit in ownerPlayer.playerField) {
+                        if ((Math.Abs(fieldUnit.position.col - currentPosition.col) <= 1) && (Math.Abs(fieldUnit.position.row - currentPosition.row) <= 1)) gettedField.Add(fieldUnit);
+                    }
+                    break;
+                case Shape.TombOne:
+                    break;
+                default:
+                    return gettedField;
             }
-            return targetPlayField;
+            return gettedField;
         }
     }
 }

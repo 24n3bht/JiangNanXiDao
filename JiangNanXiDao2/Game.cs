@@ -46,6 +46,10 @@ namespace JiangNanXiDao2
 
         public void DrawCard(Player currentPlayer, int drawNumber) {
             for (int i = 0; i < drawNumber; i++) {
+                if (currentPlayer.cardDeck.Count == 0) {
+                    Console.WriteLine("You cardDeck is empty, play you handcard");
+                    break;
+                }
                 currentPlayer.handHeroCard.Add(currentPlayer.cardDeck[0]);
                 currentPlayer.cardDeck.RemoveAt(0);
             }

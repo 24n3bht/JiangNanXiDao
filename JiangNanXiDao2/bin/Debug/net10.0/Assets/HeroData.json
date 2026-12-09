@@ -81,8 +81,24 @@
     {
       "triggerPhrase": "ListenDamage",
       "magnitude": 15,
-      "skillEffect": "AddMagnitude",
+      "skillEffect": "AddDamage",
       "listenShape": "SelfNineCeilSqure"
     }
   ]
+},{
+    "heroName":"LiuKun",
+    "initEnergy":250,
+    "cardType":"EffectHero",
+    "Skills":[{
+        "triggerPhrase":"OnSelfDeath",
+        "targetShape":"SelfCol",
+        "skillEffect":"AddMagnitude",
+        "magnitude":10,
+        "listenShape":"SelfAll"
+    },{
+        "triggerPhrase":"OnRound",
+        "magnitude":10,
+        "skillEffect":"Damage",
+        "targetShape":"OppositeCrossShape"
+    }]
 }]

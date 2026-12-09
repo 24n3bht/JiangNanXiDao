@@ -81,7 +81,7 @@
     {
       "triggerPhrase": "ListenDamage",
       "magnitude": 15,
-      "skillEffect": "AddMagnitude",
+      "skillEffect": "AddDamage",
       "listenShape": "SelfNineCeilSqure"
     }
   ]
@@ -100,5 +100,25 @@
         "magnitude":10,
         "skillEffect":"Damage",
         "targetShape":"OppositeCrossShape"
+    }]
+},{
+    "heroName":"JiaNanFeng",
+    "initEnergy":120,
+    "cardType":"EffectHero",
+    "Skills":[{
+        "triggerPhrase":"OnDeath",
+        "targetShape":"OppositeTShape",
+        "skillEffect":"MinusMagnitude",
+        "magnitude":10,
+        "listenShape":"All"
+    },{
+        "triggerPhrase":"OnRound",
+        "skillEffect":"Destory",
+        "targetShape":"OppositeNineCeilSqure",
+        "magnitude":1,
+        "triggerCondition":[{
+            "SelfEnergy":"OverHalf"
+        }],
+        "cost":["HalfinitEnergy"]
     }]
 }]
