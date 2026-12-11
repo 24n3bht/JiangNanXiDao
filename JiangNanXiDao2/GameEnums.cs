@@ -5,14 +5,23 @@ using System.Text;
 namespace JiangNanXiDao2
 {
     // 游戏效果枚举
-    public enum SkillEffect { Damage, Heal, HealAfterDamage, Protect, BackToLive, 
-        DrawCard,
-        AddDamage,
-        AddMagnitude
+    public enum SkillEffect { 
+        //影响英雄的能量
+        Damage, Heal, HealAfterDamage,
+        //影响英雄技能
+        AddMagnitude, MinusMagnitude,
+        //影响攻击
+        Protect, AddDamage,
+        //影响墓地
+        BackToLive, Destory,
+        //影响手牌
+        DrawCard
     }
 
     // 怪兽目标枚举
-    public enum Shape { OppositeAll , OppositeRow , OppositeCol, OppositeCrossShape,
+    public enum Shape { 
+        All,
+        OppositeAll , OppositeRow , OppositeCol, OppositeCrossShape,OppositeTShape,OppositeNineCeilSquare,
         SelfAll, SelfCol, SelfCrossShape, Self, SelfNineCeilSqure,
 
          TombOne
@@ -23,4 +32,9 @@ namespace JiangNanXiDao2
         ListenDamage,
         OnSelfDeath,
     }
+    //选择基准
+    public enum SelectFactor { exist, currentEnergy, initEnergy}
+    //选择器
+    public enum SelectorFun { All, Min, Max}
+    public enum CostType { Magnitude, Percent}
 }

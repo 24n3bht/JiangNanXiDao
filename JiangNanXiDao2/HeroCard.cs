@@ -1,6 +1,7 @@
 ﻿using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Runtime.Serialization;
 using System.Text;
 using static JiangNanXiDao2.PlayField;
@@ -16,11 +17,25 @@ namespace JiangNanXiDao2
         public PlayField.FieldPosition currentPosition;
         public class SkillInfo
         {
+            public class Selector {
+                public SelectorFun filter;
+                public SelectFactor by;
+                int number;
+            }
+            public class Cost {
+                CostType type;
+                int magnitude;
+            }
+            public class FieldInfo{
+                public Shape shape;
+                public List<Selector> selectors;
+            }
             public SkillEffect skillEffect;
             public int magnitude;
-            public Shape targetShape;
+            public FieldInfo skillTarget;
             public Trigger triggerPhrase;
-            public Shape ?  listenShape { get; set; } 
+            public Cost cost;
+            public FieldInfo listenShape; 
         }
         public override string ToString()
         {
@@ -39,12 +54,12 @@ namespace JiangNanXiDao2
                 foreach (var trigge in Game.triggerFields[downField]) {
                     if (trigge.triggerSkill.triggerPhrase == Trigger.OnOppositeDeath && (trigge.card.currentPosition.ownerPlayer != downField.currentHero.currentPosition.ownerPlayer))
                     {
-                        List<PlayField> effectedField = SkillLib.GetFields(trigge.card, trigge.triggerSkill.targetShape, currentPlayer,counterPlayer);
+                        List<PlayField> effectedField = SkillLib.GetFields(trigge.card, trigge.triggerSkill.skillTarget.shape, currentPlayer,counterPlayer);
                         EventInfos oppositeDownEvent = new EventInfos(currentPlayer, counterPlayer, trigge.triggerSkill, trigge.card, effectedField);
                         SkillLib.SkillDatabase[trigge.triggerSkill.skillEffect](oppositeDownEvent);
                     }
                     else if (trigge.triggerSkill.triggerPhrase == Trigger.OnSelfDeath && (trigge.card.currentPosition.ownerPlayer == downField.position.ownerPlayer)) {
-                        List<PlayField> effectedField = SkillLib.GetFields(trigge.card, trigge.triggerSkill.targetShape, currentPlayer, counterPlayer);
+                        List<PlayField> effectedField = SkillLib.GetFields(trigge.card, trigge.triggerSkill.skillTarget.shape, currentPlayer, counterPlayer);
                         EventInfos selfDownEvent = new EventInfos(currentPlayer, counterPlayer, trigge.triggerSkill, trigge.card, effectedField);
                         SkillLib.SkillDatabase[trigge.triggerSkill.skillEffect](selfDownEvent);
                     }
@@ -68,7 +83,7 @@ namespace JiangNanXiDao2
             SkillInfo onRoundSkill = Skills.FirstOrDefault(s => s.triggerPhrase == Trigger.OnRound);
             if (onRoundSkill == null) return;
 
-            List<PlayField> targetField = SkillLib.GetFields(this, onRoundSkill.targetShape, currentPlayer, counterPlayer);
+            List<PlayField> targetField = SkillLib.GetFields(this, onRoundSkill.skillTarget.shape, currentPlayer, counterPlayer);
             EventInfos onRoundInfo = new EventInfos(currentPlayer, counterPlayer, onRoundSkill, this,targetField);
             SkillLib.SkillDatabase[onRoundSkill.skillEffect](onRoundInfo);
         }

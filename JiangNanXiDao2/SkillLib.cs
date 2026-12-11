@@ -12,7 +12,8 @@ namespace JiangNanXiDao2
             { SkillEffect.Heal, Heal},
             { SkillEffect.Damage, Damage},
             { SkillEffect.HealAfterDamage, HealAfterDamage},
-            { SkillEffect.AddMagnitude, AddMagnitude }
+            { SkillEffect.AddMagnitude, AddMagnitude },
+            { SkillEffect.Destory,Destroy}
         };
 
         internal static void Heal(EventInfos eventInfos) {
@@ -68,7 +69,7 @@ namespace JiangNanXiDao2
                         if (trigger.triggerSkill.skillEffect == SkillEffect.Damage) {
                             HeroCard.SkillInfo triggeredSkill = playField.currentHero.Skills.FirstOrDefault(s => s.skillEffect == SkillEffect.Damage);
                             if (triggeredSkill == null) continue;
-                            List<PlayField> targetField = GetFields(playField.currentHero, triggeredSkill.targetShape, eventInfos.currentPlayer, eventInfos.counterPlayer);
+                            List<PlayField> targetField = GetFields(playField.currentHero, triggeredSkill.skillTarget.shape, eventInfos.currentPlayer, eventInfos.counterPlayer);
                             EventInfos damageInfo = new EventInfos(eventInfos.currentPlayer, eventInfos.counterPlayer, triggeredSkill,playField.currentHero,targetField);
                             Damage(damageInfo);
                         }
@@ -101,7 +102,12 @@ namespace JiangNanXiDao2
             }
         }
 
-
+        internal static void Destroy(EventInfos eventInfos) {
+            foreach (PlayField fieldUnit in eventInfos.targetField) {
+                if (fieldUnit.currentHero == null) continue;
+                HeroCard.HeroDown(fieldUnit, eventInfos.currentPlayer,eventInfos.counterPlayer);
+            }
+        }
         internal static (HeroCard.SkillInfo triggeredSkill, bool isHeroHasSkill) GetTriggeredSkill(HeroCard triggeredHero, Trigger triggerEvent) {
             HeroCard.SkillInfo triggeredSkill = triggeredHero.Skills.FirstOrDefault(s => s.triggerPhrase == triggerEvent);
             bool isHeroHasSkill = false;
@@ -141,6 +147,12 @@ namespace JiangNanXiDao2
                         if ((Math.Abs(fieldUnit.position.col - currentPosition.col) + Math.Abs(fieldUnit.position.row - currentPosition.row)) <= 1) gettedField.Add(fieldUnit);
                     }
                     break;
+                case Shape.OppositeTShape:
+                    foreach (PlayField fieldUnit in oppositePlayer.playerField)
+                    {
+
+                    }
+                    break;
                 case Shape.SelfAll:
                     foreach (PlayField fieldUnit in ownerPlayer.playerField) {
                         gettedField.Add(fieldUnit);
@@ -165,6 +177,14 @@ namespace JiangNanXiDao2
                     }
                     break;
                 case Shape.TombOne:
+                    break;
+                case Shape.All:
+                    foreach (PlayField fieldUnit in ownerPlayer.playerField) {
+                        gettedField.Add(fieldUnit);
+                    }
+                    foreach (PlayField fieldUnit in oppositePlayer.playerField) {
+                        gettedField.Add(fieldUnit);
+                    }
                     break;
                 default:
                     return gettedField;

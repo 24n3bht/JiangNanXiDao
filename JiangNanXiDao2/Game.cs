@@ -130,7 +130,7 @@ namespace JiangNanXiDao2
 
         public void GenerateListenField(HeroCard selectedHero, PlayField selectedField, Player currentPlayer, Player counterPlayer, Trigger trigger) {
             HeroCard.SkillInfo? triggeredSkill = selectedHero.Skills.FirstOrDefault(s => s.triggerPhrase == trigger);
-            if (triggeredSkill!=null && triggeredSkill.listenShape is Shape triggerListener)
+            if (triggeredSkill!=null && triggeredSkill.listenShape!=null &&  triggeredSkill.listenShape.shape is Shape triggerListener)
             {
                 List<PlayField> listenFields = SkillLib.GetFields(selectedField.currentHero, triggerListener, currentPlayer, counterPlayer);
                 foreach (PlayField playField in listenFields)

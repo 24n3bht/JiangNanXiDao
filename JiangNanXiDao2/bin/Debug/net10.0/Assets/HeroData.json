@@ -6,7 +6,14 @@
         {
             "skillEffect":"Damage",
             "magnitude":10,
-            "targetShape":"OppositeAll",
+            "skillTarget":{
+                "shape":"OppositeAll",
+                "selectors":[{
+                    "by":"exist",
+                    "filter":"All",
+                    "number":-1
+                }]
+            },
             "triggerPhrase":"OnRound"
         }
     ]
@@ -17,7 +24,14 @@
     "Skills":[{
         "skillEffect":"HealAfterDamage",
         "magnitude":5,
-        "targetShape":"OppositeRow",
+        "skillTarget":{
+            "shape":"OppositeRow",
+            "selectors":[{
+                "by":"exist",
+                "filter":"All",
+                "number":-1
+            }]
+        },
         "triggerPhrase":"OnRound"
     }]
 },{
@@ -28,13 +42,34 @@
         "skillEffect":"Damage",
         "triggerPhrase":"OnRound",
         "magnitude":5,
-        "targetShape":"OppositeCol"
+        "skillTarget":{
+            "shape":"OppositeCol",
+            "selectors":[{
+                "by":"exist",
+                "filter":"All",
+                "number":-1
+            }]
+        }
    },{
         "skillEffect":"Damage",
         "triggerPhrase":"OnDamage",
-        "targetShape":"OppositeCol",
+        "skillTarget":{
+            "shape":"OppositeCol",
+            "selectors":[{
+                "by":"exist",
+                "filter":"All",
+                "number":-1
+            }]
+        },
         "magnitude":5,
-        "listenShape":"Self"
+        "listenShape":{
+            "shape":"Self",
+            "selectors":[{
+                "by":"exist",
+                "filter":"All",
+                "number":-1
+            }]
+        }
      }]
 },{
     "heroName":"WangTanZhi",
@@ -44,7 +79,14 @@
         "triggerPhrase":"OnRound",
         "skillEffect":"Heal",
         "magnitude":20,
-        "targetShape":"SelfAll"
+        "skillTarget":{
+            "shape":"SelfAll",
+            "selectors":[{
+                "by":"exist",
+                "filter":"All",
+                "number":-1
+            }]
+        }
     }]
 
 },{
@@ -53,7 +95,14 @@
     "cardType":"EffectHero",
     "Skills":[{
         "triggerPhrase":"OnDamage",
-        "listenShape":"SelfCrossShape",
+        "listenShape":{
+            "shape":"SelfCrossShape",
+            "selectors":[{
+                "by":"exist",
+                "filter":"All",
+                "number":-1
+            }]
+        },
         "magnitude":5,
         "skillEffect":"Protect"
     }]
@@ -63,10 +112,24 @@
     "cardType":"EffectHero",
     "Skills":[{
         "triggerPhrase":"OnOppositeDeath",
-        "targetShape":"Self",
         "magnitude":15,
+        "skillTarget":{
+            "shape":"Self",
+            "selectors":[{
+                "by":"exist",
+                "filter":"All",
+                "number":-1
+            }]
+        },
         "skillEffect":"Heal",
-        "listenShape":"OppositeAll"
+        "listenShape":{
+            "shape":"OppositeAll",
+            "selectors":[{
+                "by":"exist",
+                "filter":"All",
+                "number":-1
+            }]
+        }
     }]
 },{
     "heroName":"SiMaZhao",
@@ -82,7 +145,14 @@
       "triggerPhrase": "ListenDamage",
       "magnitude": 15,
       "skillEffect": "AddDamage",
-      "listenShape": "SelfNineCeilSqure"
+      "listenShape":{
+        "shape":"SelfNineCeilSqure",
+        "selectors":[{
+            "by":"exist",
+            "filter":"All",
+            "number":-1
+        }]
+      }
     }
   ]
 },{
@@ -91,14 +161,89 @@
     "cardType":"EffectHero",
     "Skills":[{
         "triggerPhrase":"OnSelfDeath",
-        "targetShape":"SelfCol",
+        "skillTarget":{
+            "shape":"SelfCol",
+            "selectors":[{
+                "by":"exist",
+                "filter":"All",
+                "number":-1
+            }]
+        },
         "skillEffect":"AddMagnitude",
         "magnitude":10,
-        "listenShape":"SelfAll"
+        "listenShape":{
+            "shape":"SelfAll",
+            "selectors":[{
+                "by":"exist",
+                "filter":"All",
+                "number":-1
+            }]
+        }
     },{
         "triggerPhrase":"OnRound",
         "magnitude":10,
         "skillEffect":"Damage",
-        "targetShape":"OppositeCrossShape"
+        "skillTarget":{
+            "shape":"OppositeCrossShape",
+            "selectors":[{
+                "by":"exist",
+                "filter":"All",
+                "number":-1
+            }]
+        }
+    }]
+},{
+    "heroName":"JiaNanFeng",
+    "initEnergy":120,
+    "cardType":"EffectHero",
+    "Skills":[{
+        "triggerPhrase":"OnDeath",
+        "skillTarget":{
+            "shape":"OppositeTShape",
+            "selectors":[{
+                "by":"exist",
+                "filter":"All",
+                "number":-1
+            }]
+        },
+        "skillEffect":"MinusMagnitude",
+        "magnitude":10,
+        "listenShape":{
+            "shape":"All",
+            "selectors":[{
+                "by":"exist",
+                "filter":"All",
+                "number":-1
+            }]
+        }
+    },{
+        "triggerPhrase":"OnRound",
+        "skillEffect":"Destory",
+        "skillTarget":{
+            "shape":"OppositeNineCeilSquare",
+            "selectors":[{
+                "by":"currentEnergy",
+                "filter":"Min",
+                "number":1
+            },{
+                "by":"initEnergy",
+                "filter":"Min",
+                "number":1
+            }]
+        },
+        "triggerCondition":[{
+            "SelfEnergy":"OverHalf"
+        }],
+        "costTarget":[{
+            "shape":"SelfNineCeilSquare",
+            "selectors":[{
+                "filter":"All",
+                "number":-1
+            }],
+            "cost":[{
+                "type":"Magnitude",
+                "magnitude":20
+            }]
+        }]
     }]
 }]
