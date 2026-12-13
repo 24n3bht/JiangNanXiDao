@@ -20,7 +20,7 @@ namespace JiangNanXiDao2
             public class Selector {
                 public SelectorFun filter;
                 public SelectFactor by;
-                int number;
+                public int number;
             }
             public class Cost {
                 CostType type;

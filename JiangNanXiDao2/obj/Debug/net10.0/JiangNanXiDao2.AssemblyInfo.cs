@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("JiangNanXiDao2")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b3b97024ec4b66fc88fbd04066cb22500895129f")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5c1b054fd486e1a5386e9c3f95418a7f5450520d")]
 [assembly: System.Reflection.AssemblyProductAttribute("JiangNanXiDao2")]
 [assembly: System.Reflection.AssemblyTitleAttribute("JiangNanXiDao2")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

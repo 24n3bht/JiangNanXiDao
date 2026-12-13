@@ -7,13 +7,19 @@ namespace JiangNanXiDao2
 {
     public static class SkillLib
     {
-        internal static Dictionary<SkillEffect, Action<EventInfos>> SkillDatabase = new () {
+        internal static Dictionary<SkillEffect, Action<EventInfos>> SkillDatabase = new () 
+        {
             { SkillEffect.DrawCard, DeawCard },
             { SkillEffect.Heal, Heal},
             { SkillEffect.Damage, Damage},
             { SkillEffect.HealAfterDamage, HealAfterDamage},
             { SkillEffect.AddMagnitude, AddMagnitude },
             { SkillEffect.Destory,Destroy}
+        };
+
+        internal static Dictionary<SelectorFun, Action<List<PlayField>, HeroCard.SkillInfo.Selector>> FilterDatabase = new()
+        {
+            { SelectorFun.Min, Min},
         };
 
         internal static void Heal(EventInfos eventInfos) {
@@ -116,6 +122,46 @@ namespace JiangNanXiDao2
             return (triggeredSkill, isHeroHasSkill);
         }
 
+        internal static int GetKey(PlayField playField, SelectFactor selectfactor) => selectfactor switch
+        {
+            SelectFactor.currentEnergy => playField.currentHero.currentEnergy,
+            SelectFactor.initEnergy => playField.currentHero.initEnergy,
+            _ => throw new ArgumentOutOfRangeException(nameof(selectfactor))
+        };
+
+        internal static List<PlayField> Max(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Selector selector) {
+            if (selector.by == SelectFactor.exist) return fieldSets.ToList();
+            return fieldSets.Where(f => f.currentHero != null).
+                OrderBy(f => GetKey(f, selector.by)).
+                Take(selector.number).
+                ToList();
+        }
+        internal static List<PlayField> Min(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Selector selector) {
+            if (selector.by == SelectFactor.exist) return fieldSets.ToList();
+            return fieldSets.Where(f => f.currentHero != null).
+                OrderByDescending(f => GetKey(f, selector.by)).
+                Take(selector.number).
+                ToList();
+        }
+        internal static void FieldFilter(List<PlayField> FieldSets, List<HeroCard.SkillInfo.Selector> selectors) {
+            List<PlayField> filedSets = new List<PlayField>();
+
+            foreach (HeroCard.SkillInfo.Selector selector in selectors) {
+                switch (selector.by)
+                {
+                    case SelectFactor.exist:
+                        break;
+                    case SelectFactor.currentEnergy:
+                        
+                        break;
+                    case SelectFactor.initEnergy:
+                        
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
 
         internal static List<PlayField> GetFields(HeroCard triggeredHero, Shape shape, Player currentPlayer, Player counterPlayer)
         {
@@ -143,14 +189,21 @@ namespace JiangNanXiDao2
                     break;
                 case Shape.OppositeCrossShape:
                     foreach (PlayField fieldUnit in oppositePlayer.playerField) {
-                        if (fieldUnit == null) continue;
+                        if (fieldUnit.currentHero == null) continue;
                         if ((Math.Abs(fieldUnit.position.col - currentPosition.col) + Math.Abs(fieldUnit.position.row - currentPosition.row)) <= 1) gettedField.Add(fieldUnit);
                     }
                     break;
                 case Shape.OppositeTShape:
                     foreach (PlayField fieldUnit in oppositePlayer.playerField)
                     {
-
+                        if (fieldUnit.currentHero == null) continue;
+                        if (fieldUnit.position.row == currentPosition.row && Math.Abs(fieldUnit.position.col - currentPosition.col) <= 1) gettedField.Add(fieldUnit);
+                        if (fieldUnit.position.col == currentPosition.col && fieldUnit.position.row > currentPosition.row) gettedField.Add(fieldUnit);
+                    }
+                    break;
+                case Shape.OppositeNineCeilSquare:
+                    foreach (PlayField fieldUnit in oppositePlayer.playerField) {
+                        if (Math.Abs(fieldUnit.position.row - currentPosition.row) <= 1 && Math.Abs(fieldUnit.position.col - currentPosition.col) <= 1) gettedField.Add(fieldUnit);
                     }
                     break;
                 case Shape.SelfAll:
