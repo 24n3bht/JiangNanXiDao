@@ -10,7 +10,7 @@ $time = Get-Date -Format "yyyy-MM--dd HH:mm:ss"
 $status = git status --porcelain
 if($status){
     git add .
-    $commitMsg = "自动提交 $time"
+    $commitMsg = "auto push $time"
     git commit -m $commitMsg
     git push 
 
