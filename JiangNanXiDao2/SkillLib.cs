@@ -160,13 +160,11 @@ namespace JiangNanXiDao2
             return filedSets;
         }
 
-        internal static List<PlayField> GetFields(HeroCard triggeredHero, HeroCard.SkillInfo.FieldInfo filedInfo, Player currentPlayer, Player counterPlayer)
+        internal static List<PlayField> GetFields(HeroCard triggeredHero, Shape shape, List<HeroCard.SkillInfo.Selector> selectors, Player currentPlayer, Player counterPlayer)
         {
             Player ownerPlayer = triggeredHero.currentPosition.ownerPlayer;
             Player oppositePlayer = triggeredHero.currentPosition.ownerPlayer == currentPlayer ? counterPlayer : currentPlayer;
             PlayField.FieldPosition currentPosition = triggeredHero.currentPosition;
-            Shape shape = filedInfo.shape;
-            List<HeroCard.SkillInfo.Selector> selectors = filedInfo.selectors;
 
             List<PlayField> gettedField = new List<PlayField>();
             switch (shape)
@@ -244,9 +242,11 @@ namespace JiangNanXiDao2
             return FieldFilter(gettedField,selectors);
         }
 
-        internal static bool CheckTriggerCondition(HeroCard heroCard, HeroCard.SkillInfo skillInfo) {
+        internal static bool CheckTriggerCondition(Player currentPlayer, Player counterPlayer, HeroCard heroCard, HeroCard.SkillInfo skillInfo) {
             bool ConditionSatisfied = true;
-            
+            if (skillInfo.triggerCondition.SelfStatus != null) {
+                List<PlayField> ExamArea = GetFields(heroCard, );
+            }
             return ConditionSatisfied;
         }
     }

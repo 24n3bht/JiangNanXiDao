@@ -13,4 +13,9 @@ namespace JiangNanXiDao2
         public List<PlayField> targetField = targetField;
         public HeroCard executeHero = executeHero;
     }
+
+    class FieldInfos(Player currentPlayer, Player counterPlayer) {
+        public Player currentPlayer = currentPlayer;
+        public Player oppositePlayer = counterPlayer;
+    }
 }
