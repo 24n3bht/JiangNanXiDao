@@ -22,7 +22,7 @@ namespace JiangNanXiDao2
     public enum Shape { 
         All,
         OppositeAll , OppositeRow , OppositeCol, OppositeCrossShape,OppositeTShape,OppositeNineCeilSquare,
-        SelfAll, SelfCol, SelfCrossShape, Self, SelfNineCeilSqure,
+        SelfAll, SelfCol, SelfCrossShape, Self, SelfNineCeilSquare,
 
          TombOne
     }
@@ -37,4 +37,6 @@ namespace JiangNanXiDao2
     //选择器
     public enum SelectorFun { All, Min, Max}
     public enum CostType { Magnitude, Percent}
+    public enum ExamType { Magnitude, Ratio}
+    public enum FilterStandard {Over, Under, Equal }
 }

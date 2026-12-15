@@ -30,10 +30,23 @@ namespace JiangNanXiDao2
                 public Shape shape;
                 public List<Selector> selectors;
             }
+            public class TriggerCondition {
+                public ExamType ExamCurrentEnergyType;
+                public Shape ConditionExamArea;
+                public SelectorFun ExamAreaHeroFilter;
+                public FilterStandard ExamFilter;
+                public float Magnitude;
+            }
+            public class TriggerBox {
+                public TriggerCondition SelfStatus;
+                public TriggerCondition SelfGameStatus;
+            }
+
             public SkillEffect skillEffect;
             public int magnitude;
             public FieldInfo skillTarget;
             public Trigger triggerPhrase;
+            public TriggerBox triggerCondition;
             public Cost cost;
             public FieldInfo listenShape; 
         }
@@ -54,12 +67,12 @@ namespace JiangNanXiDao2
                 foreach (var trigge in Game.triggerFields[downField]) {
                     if (trigge.triggerSkill.triggerPhrase == Trigger.OnOppositeDeath && (trigge.card.currentPosition.ownerPlayer != downField.currentHero.currentPosition.ownerPlayer))
                     {
-                        List<PlayField> effectedField = SkillLib.GetFields(trigge.card, trigge.triggerSkill.skillTarget.shape, currentPlayer,counterPlayer);
+                        List<PlayField> effectedField = SkillLib.GetFields(trigge.card, trigge.triggerSkill.skillTarget, currentPlayer,counterPlayer);
                         EventInfos oppositeDownEvent = new EventInfos(currentPlayer, counterPlayer, trigge.triggerSkill, trigge.card, effectedField);
                         SkillLib.SkillDatabase[trigge.triggerSkill.skillEffect](oppositeDownEvent);
                     }
                     else if (trigge.triggerSkill.triggerPhrase == Trigger.OnSelfDeath && (trigge.card.currentPosition.ownerPlayer == downField.position.ownerPlayer)) {
-                        List<PlayField> effectedField = SkillLib.GetFields(trigge.card, trigge.triggerSkill.skillTarget.shape, currentPlayer, counterPlayer);
+                        List<PlayField> effectedField = SkillLib.GetFields(trigge.card, trigge.triggerSkill.skillTarget, currentPlayer, counterPlayer);
                         EventInfos selfDownEvent = new EventInfos(currentPlayer, counterPlayer, trigge.triggerSkill, trigge.card, effectedField);
                         SkillLib.SkillDatabase[trigge.triggerSkill.skillEffect](selfDownEvent);
                     }
@@ -82,8 +95,8 @@ namespace JiangNanXiDao2
         {
             SkillInfo onRoundSkill = Skills.FirstOrDefault(s => s.triggerPhrase == Trigger.OnRound);
             if (onRoundSkill == null) return;
-
-            List<PlayField> targetField = SkillLib.GetFields(this, onRoundSkill.skillTarget.shape, currentPlayer, counterPlayer);
+            SkillLib.CheckTriggerCondition(this, onRoundSkill);
+            List<PlayField> targetField = SkillLib.GetFields(this, onRoundSkill.skillTarget, currentPlayer, counterPlayer);
             EventInfos onRoundInfo = new EventInfos(currentPlayer, counterPlayer, onRoundSkill, this,targetField);
             SkillLib.SkillDatabase[onRoundSkill.skillEffect](onRoundInfo);
         }

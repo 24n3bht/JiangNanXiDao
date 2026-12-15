@@ -146,7 +146,7 @@
       "magnitude": 15,
       "skillEffect": "AddDamage",
       "listenShape":{
-        "shape":"SelfNineCeilSqure",
+        "shape":"SelfNineCeilSquare",
         "selectors":[{
             "by":"exist",
             "filter":"All",
@@ -231,9 +231,20 @@
                 "number":1
             }]
         },
-        "triggerCondition":[{
-            "SelfEnergy":"OverHalf"
-        }],
+        "triggerCondition":{
+            "SelfStatus": {
+                "ExamCurrentEnergyType":"Ratio",
+                "ExamFilter":"Over",
+                "ExamMagnitude":0.5
+            },
+            "SelfGameStatus":{
+                "ConditionExamArea":"SelfNineCeilSquare",
+                "ExamAreaHeroFilter":"All",
+                "ExamCurrentEnergyType":"Magnitude",
+                "ExamFilter":"Over",
+                "ExamMagnitude":20
+            }
+        },
         "costTarget":[{
             "shape":"SelfNineCeilSquare",
             "selectors":[{
