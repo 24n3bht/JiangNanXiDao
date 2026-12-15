@@ -1,4 +1,4 @@
-# auto-git-push
+﻿# auto-git-push
 
 $repoPath = "D:\otherwork\SomethingOrNothing\JiangNanXiDao2"
 $logPath = "D:\otherwork\SomethingOrNothing\JiangNanXiDao2\Script\AutoGitPush.log"
@@ -15,10 +15,10 @@ if($status){
     git push 
 
     if($LASTEXITCODE -eq 0){
-        "[$time] 提交并推送成功: $commitmsg" | Out-File -FilePath $logPath -Append -Encoding utf8NoBOM
+        "[$time] commit and push successed: $commitmsg" | Out-File -FilePath $logPath -Append -Encoding utf8NoBOM
     }else{
-        "[$time] 推送失败检查网络或Git配置" | Out-File -FilePath $logPath -Append -Encoding utf8NoBOM
+        "[$time] check network" | Out-File -FilePath $logPath -Append -Encoding utf8NoBOM
     }
 }else{
-    "[$time] 工作区干净，无需提交" | Out-File -FilePath $logPath -Append -Encoding utf8NoBOM
+    "[$time] working area clear, do not need commit" | Out-File -FilePath $logPath -Append -Encoding utf8NoBOM
 }
