@@ -132,7 +132,7 @@ namespace JiangNanXiDao2
             HeroCard.SkillInfo? triggeredSkill = selectedHero.Skills.FirstOrDefault(s => s.triggerPhrase == trigger);
             if (triggeredSkill!=null && triggeredSkill.listenShape!=null)
             {
-                List<PlayField> listenFields = SkillLib.GetFields(selectedField.currentHero, triggeredSkill.listenShape, currentPlayer, counterPlayer);
+                List<PlayField> listenFields = SkillLib.GetFieldShape(selectedField.currentHero, triggeredSkill.listenShape, currentPlayer, counterPlayer);
                 foreach (PlayField playField in listenFields)
                 {
                     if (!triggerFields.ContainsKey(playField))

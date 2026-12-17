@@ -77,7 +77,7 @@ namespace JiangNanXiDao2
                         if (trigger.triggerSkill.skillEffect == SkillEffect.Damage) {
                             HeroCard.SkillInfo triggeredSkill = playField.currentHero.Skills.FirstOrDefault(s => s.skillEffect == SkillEffect.Damage);
                             if (triggeredSkill == null) continue;
-                            List<PlayField> targetField = GetFields(playField.currentHero, triggeredSkill.skillTarget, eventInfos.currentPlayer, eventInfos.counterPlayer);
+                            List<PlayField> targetField = GetFieldShape(playField.currentHero, triggeredSkill.skillTarget, eventInfos.currentPlayer, eventInfos.counterPlayer);
                             EventInfos damageInfo = new EventInfos(eventInfos.currentPlayer, eventInfos.counterPlayer, triggeredSkill,playField.currentHero,targetField);
                             Damage(damageInfo);
                         }
@@ -131,36 +131,36 @@ namespace JiangNanXiDao2
             _ => throw new ArgumentOutOfRangeException(nameof(selectfactor))
         };
 
-        internal static List<PlayField> Max(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Selector selector) {
-            if (selector.by == SelectFactor.exist) return fieldSets.ToList();
+        internal static bool TestStandard(PlayField playField, FilterStandard filterStandard) => filterStandard switch{ 
+        
+        }
+        internal static List<PlayField> Max(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Filter filter) {
+            if (filter.by == SelectFactor.exist) return fieldSets.ToList();
             return fieldSets.Where(f => f.currentHero != null).
-                OrderBy(f => GetKey(f, selector.by)).
-                Take(selector.number).
+                OrderBy(f => GetKey(f, filter.by)).
+                Take(filter.number).
                 ToList();
         }
-        internal static List<PlayField> Min(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Selector selector) {
-            if (selector.by == SelectFactor.exist) return fieldSets.ToList();
+        internal static List<PlayField> Min(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Filter filter) {
+            if (filter.by == SelectFactor.exist) return fieldSets.ToList();
             return fieldSets.Where(f => f.currentHero != null).
-                OrderByDescending(f => GetKey(f, selector.by)).
-                Take(selector.number).
+                OrderByDescending(f => GetKey(f, filter.by)).
+                Take(filter.number).
                 ToList();
         }
 
-        internal static List<PlayField> All(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Selector selector) {
+        internal static List<PlayField> All(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Filter filter) {
             return fieldSets.Where(f => f.currentHero != null)
                 .ToList();
         }
 
-        internal static List<PlayField> FieldFilter(List<PlayField> FieldSets, List<HeroCard.SkillInfo.Selector> selectors) {
+        internal static List<PlayField> FieldFilter(List<PlayField> FieldSets, HeroCard.SkillInfo.Selector selector) {
             List<PlayField> filedSets = new List<PlayField>();
-            foreach (HeroCard.SkillInfo.Selector selector in selectors)
-            {
-                filedSets.AddRange(FilterDatabase[selector.filter](FieldSets, selector));
-            }
+            filedSets.AddRange(FilterDatabase[selector.filter](FieldSets, selector));
             return filedSets;
         }
 
-        internal static List<PlayField> GetFields(HeroCard triggeredHero, Shape shape, List<HeroCard.SkillInfo.Selector> selectors, Player currentPlayer, Player counterPlayer)
+        internal static List<PlayField> GetShape(HeroCard triggeredHero, Shape shape, Player currentPlayer, Player counterPlayer)
         {
             Player ownerPlayer = triggeredHero.currentPosition.ownerPlayer;
             Player oppositePlayer = triggeredHero.currentPosition.ownerPlayer == currentPlayer ? counterPlayer : currentPlayer;
@@ -239,13 +239,22 @@ namespace JiangNanXiDao2
                 default:
                     break;
             }
-            return FieldFilter(gettedField,selectors);
+            return gettedField;
         }
-
-        internal static bool CheckTriggerCondition(Player currentPlayer, Player counterPlayer, HeroCard heroCard, HeroCard.SkillInfo skillInfo) {
+        internal static List<PlayField> GetFieldShape(HeroCard referenceHero, IEnumerable<HeroCard.SkillInfo.Selector> selectors, Player currentPlayer, Player counterPlayer) {
+            List<PlayField> playFields = new List<PlayField>();
+            foreach (HeroCard.SkillInfo.Selector selector in selectors) {
+                var selectedField = GetShape(referenceHero, selector.shape, currentPlayer, counterPlayer);
+                var filterField = FieldFilter(selectedField, selector);
+                playFields.AddRange(filterField);
+            }
+            return playFields;
+        }
+        internal static bool CheckTriggerCondition(IEnumerable<PlayField> playFields,  Player currentPlayer, Player counterPlayer, HeroCard heroCard, HeroCard.SkillInfo skillInfo) {
             bool ConditionSatisfied = true;
-            if (skillInfo.triggerCondition.SelfStatus != null) {
-                List<PlayField> ExamArea = GetFields(heroCard, );
+            
+            foreach (HeroCard.SkillInfo.Selector selector in skillInfo.triggerCondition) { 
+            
             }
             return ConditionSatisfied;
         }

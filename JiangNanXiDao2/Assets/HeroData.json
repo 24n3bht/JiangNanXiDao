@@ -4,19 +4,16 @@
     "cardType":"EffectHero",
     "Skills":[
         {
-            "skillEffect":"Damage",
-            "magnitude":10,
-            "skillTarget":{
-                "shape":"OppositeAll",
-                "selectors":[{
-                    "by":"exist",
-                    "filter":"All",
-                    "number":-1
-                }]
-            },
-            "triggerPhrase":"OnRound"
-        }
-    ]
+        "skillEffect":"Damage",
+        "magnitude":10,
+        "skillTarget":[{
+            "shape":"OppositeAll",
+            "by":"exist",
+            "filter":"All",
+            "number":-1
+        }],
+        "triggerPhrase":"OnRound"
+    }]
 },{
     "heroName":"DuYu",
     "initEnergy":200,
@@ -24,14 +21,12 @@
     "Skills":[{
         "skillEffect":"HealAfterDamage",
         "magnitude":5,
-        "skillTarget":{
+        "skillTarget":[{
             "shape":"OppositeRow",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
-        },
+            "by":"exist",
+            "filter":"All",
+            "number":-1
+        }],
         "triggerPhrase":"OnRound"
     }]
 },{
@@ -42,35 +37,29 @@
         "skillEffect":"Damage",
         "triggerPhrase":"OnRound",
         "magnitude":5,
-        "skillTarget":{
+        "skillTarget":[{
             "shape":"OppositeCol",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
-        }
-   },{
+            "by":"exist",
+            "filter":"All",
+            "number":-1
+        }]
+    },{
         "skillEffect":"Damage",
         "triggerPhrase":"OnDamage",
-        "skillTarget":{
+        "skillTarget":[{
             "shape":"OppositeCol",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
-        },
+            "by":"exist",
+            "filter":"All",
+            "number":-1
+        }],
         "magnitude":5,
-        "listenShape":{
+        "listenShape":[{
             "shape":"Self",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
-        }
-     }]
+            "by":"exist",
+            "filter":"All",
+            "number":-1
+        }]
+    }]
 },{
     "heroName":"WangTanZhi",
     "initEnergy":180,
@@ -79,30 +68,25 @@
         "triggerPhrase":"OnRound",
         "skillEffect":"Heal",
         "magnitude":20,
-        "skillTarget":{
+        "skillTarget":[{
             "shape":"SelfAll",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
-        }
+            "by":"exist",
+            "filter":"All",
+            "number":-1
+        }]
     }]
-
 },{
     "heroName":"ZhangHua",
     "initEnergy":260,
     "cardType":"EffectHero",
     "Skills":[{
         "triggerPhrase":"OnDamage",
-        "listenShape":{
+        "listenShape":[{
             "shape":"SelfCrossShape",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
-        },
+            "by":"exist",
+            "filter":"All",
+            "number":-1
+        }],
         "magnitude":5,
         "skillEffect":"Protect"
     }]
@@ -113,23 +97,19 @@
     "Skills":[{
         "triggerPhrase":"OnOppositeDeath",
         "magnitude":15,
-        "skillTarget":{
+        "skillTarget":[{
             "shape":"Self",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
-        },
+            "by":"exist",
+            "filter":"All",
+            "number":-1
+        }],
         "skillEffect":"Heal",
-        "listenShape":{
+        "listenShape":[{
             "shape":"OppositeAll",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
-        }
+            "by":"exist",
+            "filter":"All",
+            "number":-1
+        }]
     }]
 },{
     "heroName":"SiMaZhao",
@@ -145,14 +125,12 @@
       "triggerPhrase": "ListenDamage",
       "magnitude": 15,
       "skillEffect": "AddDamage",
-      "listenShape":{
+      "listenShape":[{
         "shape":"SelfNineCeilSquare",
-        "selectors":[{
-            "by":"exist",
-            "filter":"All",
-            "number":-1
-        }]
-      }
+        "by":"exist",
+        "filter":"All",
+        "number":-1
+      }]
     }
   ]
 },{
@@ -161,36 +139,30 @@
     "cardType":"EffectHero",
     "Skills":[{
         "triggerPhrase":"OnSelfDeath",
-        "skillTarget":{
+        "skillTarget":[{
             "shape":"SelfCol",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
-        },
+            "by":"exist",
+            "filter":"All",
+            "number":-1
+        }],
         "skillEffect":"AddMagnitude",
         "magnitude":10,
-        "listenShape":{
+        "listenShape":[{
             "shape":"SelfAll",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
-        }
+            "by":"exist",
+            "filter":"All",
+            "number":-1
+        }]
     },{
         "triggerPhrase":"OnRound",
         "magnitude":10,
         "skillEffect":"Damage",
-        "skillTarget":{
+        "skillTarget":[{
             "shape":"OppositeCrossShape",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
-        }
+            "by":"exist",
+            "filter":"All",
+            "number":-1
+        }]
     }]
 },{
     "heroName":"JiaNanFeng",
@@ -198,63 +170,58 @@
     "cardType":"EffectHero",
     "Skills":[{
         "triggerPhrase":"OnDeath",
-        "skillTarget":{
+        "skillTarget":[{
             "shape":"OppositeTShape",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
-        },
+            "by":"exist",
+            "filter":"All",
+            "number":-1
+         }],
         "skillEffect":"MinusMagnitude",
         "magnitude":10,
-        "listenShape":{
+        "listenShape":[{
             "shape":"All",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
-        }
-    },{
+            "by":"exist",
+            "filter":"All",
+            "number":-1
+        }]
+        },{
         "triggerPhrase":"OnRound",
         "skillEffect":"Destory",
-        "skillTarget":{
+        "skillTarget":[{
             "shape":"OppositeNineCeilSquare",
-            "selectors":[{
-                "by":"currentEnergy",
-                "filter":"Min",
-                "number":1
-            },{
-                "by":"initEnergy",
-                "filter":"Min",
-                "number":1
-            }]
-        },
-        "triggerCondition":{
-            "SelfStatus": {
-                "ExamCurrentEnergyType":"Ratio",
-                "ExamFilter":"Over",
-                "ExamMagnitude":0.5
-            },
-            "SelfGameStatus":{
-                "ConditionExamArea":"SelfNineCeilSquare",
-                "ExamAreaHeroFilter":"All",
-                "ExamCurrentEnergyType":"Magnitude",
-                "ExamFilter":"Over",
-                "ExamMagnitude":20
-            }
-        },
-        "costTarget":[{
-            "shape":"SelfNineCeilSquare",
-            "selectors":[{
+            "filter":"Min",
+            "by":"currentEnergy",
+            "number":1
+        },{
+            "shape":"OppositeNineCeilSquare",
+            "filter":"Min",
+            "by":"initEnergy",
+            "number":1  
+        }],
+        "triggerCondition":[{
+                "shape":"Self",
                 "filter":"All",
+                "by":"currentEnergy",
+                "type":"Ratio",
+                "ExamFilter":"Over",
+                "magnitude":0.5,
+                "number":-1
+            },{
+                "shape":"SelfNineCeilSquare",
+                "filter":"All",
+                "by":"currentEnergy",
+                "type":"Magnitude",
+                "ExamFilter":"Over",
+                "magnitude":20,
                 "number":-1
             }],
-            "cost":[{
-                "type":"Magnitude",
-                "magnitude":20
+        "costTarget":[{
+            "shape":"SelfNineCeilSquare",
+            "filter":"All",
+            "by":"currentEnergy",
+            "number":-1,
+            "type":"Magnitude",
+            "magnitude":20
             }]
-        }]
     }]
 }]
