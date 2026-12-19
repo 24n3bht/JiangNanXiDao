@@ -27,6 +27,7 @@ namespace JiangNanXiDao2
             }
             public class Filter:Selector {
                 public FilterStandard ExamFilter;
+                public SelectFactor examFactor;
             }
             public class Cost {
                 CostType type;

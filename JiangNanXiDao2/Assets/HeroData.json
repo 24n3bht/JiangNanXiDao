@@ -204,6 +204,7 @@
                 "by":"currentEnergy",
                 "type":"Ratio",
                 "ExamFilter":"Over",
+                "examFactor":"initEnergy",
                 "magnitude":0.5,
                 "number":-1
             },{

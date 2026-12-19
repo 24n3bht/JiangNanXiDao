@@ -17,7 +17,7 @@ namespace JiangNanXiDao2
             { SkillEffect.Destory,Destroy}
         };
 
-        internal static Dictionary<SelectorFun, Func<IEnumerable<PlayField>, HeroCard.SkillInfo.Selector,List<PlayField>>> FilterDatabase = new()
+        internal static Dictionary<SelectorFun, Func<IEnumerable<PlayField>, HeroCard.SkillInfo.Filter,List<PlayField>>> FilterDatabase = new()
         {
             { SelectorFun.Min, Min},
             { SelectorFun.Max,Max},
@@ -131,15 +131,15 @@ namespace JiangNanXiDao2
             _ => throw new ArgumentOutOfRangeException(nameof(selectfactor))
         };
 
-        internal static bool TestStandard(PlayField playField, FilterStandard filterStandard) => filterStandard switch{ 
-        
-        }
-        internal static List<PlayField> Max(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Filter filter) {
-            if (filter.by == SelectFactor.exist) return fieldSets.ToList();
-            return fieldSets.Where(f => f.currentHero != null).
-                OrderBy(f => GetKey(f, filter.by)).
-                Take(filter.number).
-                ToList();
+        internal static bool TestStandard(PlayField playField, HeroCard.SkillInfo.Filter filter, float theshold) => filter.ExamFilter switch
+        {
+            FilterStandard.Over => GetKey(playField, filter.by) > theshold,
+            FilterStandard.Under => GetKey(playField, filter.by) < theshold,
+            FilterStandard.Equal => GetKey(playField,filter.by) == theshold,
+            _ => throw new ArgumentOutOfRangeException(nameof(filter))
+        };
+        internal static List<PlayField> Max(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Filter filter, PlayField referenceField) {
+            float theshold = filter.type == ExamType.Magnitude ? filter.magnitude : referenceField.currentHero.initEnergy * filter.magnitude;
         }
         internal static List<PlayField> Min(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Filter filter) {
             if (filter.by == SelectFactor.exist) return fieldSets.ToList();
@@ -154,9 +154,9 @@ namespace JiangNanXiDao2
                 .ToList();
         }
 
-        internal static List<PlayField> FieldFilter(List<PlayField> FieldSets, HeroCard.SkillInfo.Selector selector) {
+        internal static List<PlayField> FieldFilter(List<PlayField> FieldSets, HeroCard.SkillInfo.Filter filter) {
             List<PlayField> filedSets = new List<PlayField>();
-            filedSets.AddRange(FilterDatabase[selector.filter](FieldSets, selector));
+            filedSets.AddRange(FilterDatabase[filter.filter](FieldSets, filter));
             return filedSets;
         }
 
@@ -245,7 +245,7 @@ namespace JiangNanXiDao2
             List<PlayField> playFields = new List<PlayField>();
             foreach (HeroCard.SkillInfo.Selector selector in selectors) {
                 var selectedField = GetShape(referenceHero, selector.shape, currentPlayer, counterPlayer);
-                var filterField = FieldFilter(selectedField, selector);
+                var filterField = FieldFilter(selectedField, (HeroCard.SkillInfo.Filter)selector);
                 playFields.AddRange(filterField);
             }
             return playFields;
@@ -253,7 +253,7 @@ namespace JiangNanXiDao2
         internal static bool CheckTriggerCondition(IEnumerable<PlayField> playFields,  Player currentPlayer, Player counterPlayer, HeroCard heroCard, HeroCard.SkillInfo skillInfo) {
             bool ConditionSatisfied = true;
             
-            foreach (HeroCard.SkillInfo.Selector selector in skillInfo.triggerCondition) { 
+            foreach (HeroCard.SkillInfo.Filter filter in skillInfo.triggerCondition) { 
             
             }
             return ConditionSatisfied;
