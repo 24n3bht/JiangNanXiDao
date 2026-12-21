@@ -30,7 +30,7 @@ namespace JiangNanXiDao2
                 public SelectFactor examFactor;
             }
             public class Cost {
-                CostType type;
+                ExamType type;
                 int magnitude;
             }
             public class FieldInfo{

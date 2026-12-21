@@ -17,11 +17,12 @@ namespace JiangNanXiDao2
             { SkillEffect.Destory,Destroy}
         };
 
-        internal static Dictionary<SelectorFun, Func<IEnumerable<PlayField>, HeroCard.SkillInfo.Filter,List<PlayField>>> FilterDatabase = new()
+        internal static Dictionary<SelectorFun, Func<IEnumerable<PlayField>, HeroCard.SkillInfo.Filter, List<PlayField>>> FilterDatabase = new()
         {
             { SelectorFun.Min, Min},
             { SelectorFun.Max,Max},
-            { SelectorFun.All, All}
+            { SelectorFun.All, All},
+            { SelectorFun.CunstomFunc, CunstomFunc}
         };
 
         internal static void Heal(EventInfos eventInfos) {
@@ -138,28 +139,43 @@ namespace JiangNanXiDao2
             FilterStandard.Equal => GetKey(playField,filter.by) == theshold,
             _ => throw new ArgumentOutOfRangeException(nameof(filter))
         };
-        internal static List<PlayField> Max(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Filter filter, PlayField referenceField) {
-            float theshold = filter.type == ExamType.Magnitude ? filter.magnitude : referenceField.currentHero.initEnergy * filter.magnitude;
-        }
-        internal static List<PlayField> Min(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Filter filter) {
-            if (filter.by == SelectFactor.exist) return fieldSets.ToList();
+        internal static List<PlayField> Max(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Filter filter) {
             return fieldSets.Where(f => f.currentHero != null).
                 OrderByDescending(f => GetKey(f, filter.by)).
                 Take(filter.number).
                 ToList();
         }
+        internal static List<PlayField> Min(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Filter filter) {
+            return fieldSets.Where(f => f.currentHero != null).
+                OrderBy(f => GetKey(f, filter.by)).
+                Take(filter.number).
+                ToList();
+        }
 
         internal static List<PlayField> All(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Filter filter) {
-            return fieldSets.Where(f => f.currentHero != null)
-                .ToList();
+            return fieldSets.ToList();
+        }
+
+        internal static float GetThreshold(HeroCard referenceHero, ExamType type, float magnitude) {
+            return type == ExamType.Magnitude ? magnitude : magnitude * referenceHero.initEnergy;
+        }
+        internal static List<PlayField> CunstomFunc(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Filter filter) {
+            return fieldSets.Where(f => f.currentHero != null).
+                    Where(f => TestStandard(f, filter, GetThreshold(f.currentHero, filter.type, filter.magnitude))).
+                    Take(filter.number != -1 ? filter.number : int.MaxValue).
+                    ToList();
         }
 
         internal static List<PlayField> FieldFilter(List<PlayField> FieldSets, HeroCard.SkillInfo.Filter filter) {
             List<PlayField> filedSets = new List<PlayField>();
-            filedSets.AddRange(FilterDatabase[filter.filter](FieldSets, filter));
+            if (filter.number != -1)
+                filedSets.AddRange(FilterDatabase[filter.filter](FieldSets, filter));
+            else
+                filedSets = FieldSets;
             return filedSets;
         }
 
+        // 从shape编译成位置信息
         internal static List<PlayField> GetShape(HeroCard triggeredHero, Shape shape, Player currentPlayer, Player counterPlayer)
         {
             Player ownerPlayer = triggeredHero.currentPosition.ownerPlayer;
@@ -250,11 +266,12 @@ namespace JiangNanXiDao2
             }
             return playFields;
         }
-        internal static bool CheckTriggerCondition(IEnumerable<PlayField> playFields,  Player currentPlayer, Player counterPlayer, HeroCard heroCard, HeroCard.SkillInfo skillInfo) {
+        internal static bool CheckTriggerCondition(HeroCard checkObject, List<HeroCard.SkillInfo.Filter> filters, Player currentPlayer, Player counterPlayer) {
             bool ConditionSatisfied = true;
-            
-            foreach (HeroCard.SkillInfo.Filter filter in skillInfo.triggerCondition) { 
-            
+
+            foreach (HeroCard.SkillInfo.Filter filter in filters) {
+                var examField = GetShape(checkObject, filter.shape, currentPlayer, counterPlayer);
+                var satisfiedField = FilterDatabase[filter.filter](examField, filter);
             }
             return ConditionSatisfied;
         }

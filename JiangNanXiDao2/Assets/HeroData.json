@@ -200,16 +200,16 @@
         }],
         "triggerCondition":[{
                 "shape":"Self",
-                "filter":"All",
+                "filter":"CunstomFunc",
                 "by":"currentEnergy",
                 "type":"Ratio",
                 "ExamFilter":"Over",
                 "examFactor":"initEnergy",
-                "magnitude":0.5,
+                "scale":0.5,
                 "number":-1
             },{
                 "shape":"SelfNineCeilSquare",
-                "filter":"All",
+                "filter":"CunstomFunc",
                 "by":"currentEnergy",
                 "type":"Magnitude",
                 "ExamFilter":"Over",

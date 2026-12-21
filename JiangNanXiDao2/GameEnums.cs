@@ -35,8 +35,7 @@ namespace JiangNanXiDao2
     //选择基准
     public enum SelectFactor { exist, currentEnergy, initEnergy}
     //选择器
-    public enum SelectorFun { All, Min, Max}
-    public enum CostType { Magnitude, Percent}
+    public enum SelectorFun { All, Min, Max, CunstomFunc }
     public enum ExamType { Magnitude, Ratio}
     public enum FilterStandard {Over, Under, Equal }
 }
