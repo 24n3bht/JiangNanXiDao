@@ -33,9 +33,11 @@ namespace JiangNanXiDao2
         OnSelfDeath,
     }
     //选择基准
-    public enum SelectFactor { exist, currentEnergy, initEnergy}
+    public enum By { exist, currentEnergy, initEnergy}
     //选择器
-    public enum SelectorFun { All, Min, Max, CunstomFunc }
+    public enum PickFun { All, Min, Max, CunstomFunc }
+    public enum AggregateFun {sum }
+    public enum Check { OppositeCheck, SelfCheck, Const}
     public enum ExamType { Magnitude, Ratio}
-    public enum FilterStandard {Over, Under, Equal }
+    public enum OP {ge, le , eq, gt, lt }
 }

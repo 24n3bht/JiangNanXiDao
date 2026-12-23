@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using static JiangNanXiDao2.HeroCard;
 
 namespace JiangNanXiDao2
 {
@@ -17,12 +18,11 @@ namespace JiangNanXiDao2
             { SkillEffect.Destory,Destroy}
         };
 
-        internal static Dictionary<SelectorFun, Func<IEnumerable<PlayField>, HeroCard.SkillInfo.Filter, List<PlayField>>> FilterDatabase = new()
+        internal static Dictionary<PickFun, Func<IEnumerable<PlayField>, HeroCard.SkillInfo.Query, List<PlayField>>> FilterDatabase = new()
         {
-            { SelectorFun.Min, Min},
-            { SelectorFun.Max,Max},
-            { SelectorFun.All, All},
-            { SelectorFun.CunstomFunc, CunstomFunc}
+            { PickFun.Min, Min},
+            { PickFun.Max,Max},
+            { PickFun.All, All},
         };
 
         internal static void Heal(EventInfos eventInfos) {
@@ -78,7 +78,7 @@ namespace JiangNanXiDao2
                         if (trigger.triggerSkill.skillEffect == SkillEffect.Damage) {
                             HeroCard.SkillInfo triggeredSkill = playField.currentHero.Skills.FirstOrDefault(s => s.skillEffect == SkillEffect.Damage);
                             if (triggeredSkill == null) continue;
-                            List<PlayField> targetField = GetFieldShape(playField.currentHero, triggeredSkill.skillTarget, eventInfos.currentPlayer, eventInfos.counterPlayer);
+                            List<PlayField> targetField = GetQuery(playField.currentHero, triggeredSkill.skillTarget, eventInfos.currentPlayer, eventInfos.counterPlayer);
                             EventInfos damageInfo = new EventInfos(eventInfos.currentPlayer, eventInfos.counterPlayer, triggeredSkill,playField.currentHero,targetField);
                             Damage(damageInfo);
                         }
@@ -125,54 +125,80 @@ namespace JiangNanXiDao2
             return (triggeredSkill, isHeroHasSkill);
         }
 
-        internal static int GetKey(PlayField playField, SelectFactor selectfactor) => selectfactor switch
+        internal static int GetKey(PlayField playField, By selectfactor) => selectfactor switch
         {
-            SelectFactor.currentEnergy => playField.currentHero.currentEnergy,
-            SelectFactor.initEnergy => playField.currentHero.initEnergy,
+            By.currentEnergy => playField.currentHero.currentEnergy,
+            By.initEnergy => playField.currentHero.initEnergy,
             _ => throw new ArgumentOutOfRangeException(nameof(selectfactor))
         };
-
-        internal static bool TestStandard(PlayField playField, HeroCard.SkillInfo.Filter filter, float theshold) => filter.ExamFilter switch
+        internal static bool ParseOP(double leftSide, double rightSide, HeroCard.SkillInfo.Query query) => query.where.op switch
         {
-            FilterStandard.Over => GetKey(playField, filter.by) > theshold,
-            FilterStandard.Under => GetKey(playField, filter.by) < theshold,
-            FilterStandard.Equal => GetKey(playField,filter.by) == theshold,
-            _ => throw new ArgumentOutOfRangeException(nameof(filter))
+            OP.gt => leftSide * query.where.lsscale > rightSide * query.where.rsscale + query.where.offset,
+            OP.lt => leftSide * query.where.lsscale < rightSide * query.where.rsscale + query.where.offset,
+            OP.eq => leftSide * query.where.lsscale == rightSide * query.where.rsscale + query.where.offset,
+            OP.ge => leftSide * query.where.lsscale >= rightSide * query.where.rsscale + query.where.offset,
+            OP.le => leftSide * query.where.lsscale <= rightSide * query.where.rsscale + query.where.offset,
+            _ => throw new ArgumentOutOfRangeException(nameof(query))
         };
-        internal static List<PlayField> Max(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Filter filter) {
+
+        //计算右侧
+        internal static double ParseRightSide(HeroCard.SkillInfo.Query query, HeroCard triggeredHero, Player currentPlayer, Player counterPlayer) {
+            switch (query.where.rs)
+            {
+                case Check.Const:
+                    return 0;
+                default:
+                    var afterWhere = shapeField.Where(f => ParseOP(GetKey(f, query.whereby), ParseRightSide)
+                    return ExecuteQuery(query);
+            }
+        }
+        internal static List<PlayField> Max(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Query filter) {
             return fieldSets.Where(f => f.currentHero != null).
                 OrderByDescending(f => GetKey(f, filter.by)).
                 Take(filter.number).
                 ToList();
         }
-        internal static List<PlayField> Min(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Filter filter) {
-            return fieldSets.Where(f => f.currentHero != null).
-                OrderBy(f => GetKey(f, filter.by)).
-                Take(filter.number).
+        internal static List<PlayField> Min(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Query query) {
+            return fieldSets.Where(f => f.currentHero != null && ParseOP(GetKey(f, query.whereby))).
+                OrderBy(f => GetKey(f, query.pickby)).
+                Take(query.picknumber).
                 ToList();
         }
 
-        internal static List<PlayField> All(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Filter filter) {
+        internal static List<PlayField> All(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Query filter) {
             return fieldSets.ToList();
         }
 
+        internal static void ParseWhere(HeroCard hero, HeroCard.SkillInfo.Exam where, HeroCard.SkillInfo.CalcCheck calcCheck, Player currentPlayer, Player counterPlayer) {
+            switch (where.op)
+            {
+                case OP.ge:
+                    
+                    break;
+                case OP.le:
+                    break;
+                case OP.eq:
+                    break;
+                default:
+                    break;
+            }
+        }
         internal static float GetThreshold(HeroCard referenceHero, ExamType type, float magnitude) {
             return type == ExamType.Magnitude ? magnitude : magnitude * referenceHero.initEnergy;
         }
         internal static List<PlayField> CunstomFunc(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Filter filter) {
             return fieldSets.Where(f => f.currentHero != null).
-                    Where(f => TestStandard(f, filter, GetThreshold(f.currentHero, filter.type, filter.magnitude))).
+                    Where(f => ParseOP(f, filter, GetThreshold(f.currentHero, filter.type, filter.magnitude))).
                     Take(filter.number != -1 ? filter.number : int.MaxValue).
                     ToList();
         }
 
-        internal static List<PlayField> FieldFilter(List<PlayField> FieldSets, HeroCard.SkillInfo.Filter filter) {
+        internal static List<PlayField> FieldFilter(List<PlayField> FieldSets, HeroCard.SkillInfo.Query query) {
             List<PlayField> filedSets = new List<PlayField>();
-            if (filter.number != -1)
-                filedSets.AddRange(FilterDatabase[filter.filter](FieldSets, filter));
+            if (query.picknumber == -1 || query.pickfun == PickFun.All)
+                return FieldSets;
             else
-                filedSets = FieldSets;
-            return filedSets;
+                return filedSets.AddRange(FilterDatabase[query.pickfun](FieldSets, query));
         }
 
         // 从shape编译成位置信息
@@ -257,19 +283,19 @@ namespace JiangNanXiDao2
             }
             return gettedField;
         }
-        internal static List<PlayField> GetFieldShape(HeroCard referenceHero, IEnumerable<HeroCard.SkillInfo.Selector> selectors, Player currentPlayer, Player counterPlayer) {
+        internal static List<PlayField> GetQuery(HeroCard referenceHero, IEnumerable<HeroCard.SkillInfo.Query> queries, Player currentPlayer, Player counterPlayer) {
             List<PlayField> playFields = new List<PlayField>();
-            foreach (HeroCard.SkillInfo.Selector selector in selectors) {
-                var selectedField = GetShape(referenceHero, selector.shape, currentPlayer, counterPlayer);
-                var filterField = FieldFilter(selectedField, (HeroCard.SkillInfo.Filter)selector);
+            foreach (HeroCard.SkillInfo.Query query in queries) {
+                var selectedField = GetShape(referenceHero, query.shape, currentPlayer, counterPlayer);
+                var filterField = FieldFilter(selectedField, (HeroCard.SkillInfo.Filter)query);
                 playFields.AddRange(filterField);
             }
             return playFields;
         }
-        internal static bool CheckTriggerCondition(HeroCard checkObject, List<HeroCard.SkillInfo.Filter> filters, Player currentPlayer, Player counterPlayer) {
+        internal static bool CheckTriggerCondition(HeroCard checkObject, List<HeroCard.SkillInfo.Query> filters, Player currentPlayer, Player counterPlayer) {
             bool ConditionSatisfied = true;
 
-            foreach (HeroCard.SkillInfo.Filter filter in filters) {
+            foreach (HeroCard.SkillInfo.Query filter in filters) {
                 var examField = GetShape(checkObject, filter.shape, currentPlayer, counterPlayer);
                 var satisfiedField = FilterDatabase[filter.filter](examField, filter);
             }

@@ -189,43 +189,69 @@
         "skillEffect":"Destory",
         "skillTarget":[{
             "shape":"OppositeNineCeilSquare",
-            "filter":"Min",
-            "by":"currentEnergy",
-            "number":1
-        },{
-            "shape":"OppositeNineCeilSquare",
-            "filter":"Min",
-            "by":"initEnergy",
-            "number":1  
+            "pickby":"currentEnergy",
+            "pickfun":"min",
+            "picknumber":1
         }],
-        "triggerCondition":[{
+        "check":[{
+                "oppositeCheck":{
+                    "shape":"OppositeAll",
+                    "pickby":"initEnergy",
+                    "pickfun":"max",
+                    "picknumber":2,
+                    "calcField":"currentEnergy",
+                    "aggregate":"sum"
+                },
+                "selfCheck":{
+                    "shape":"Self",
+                    "pickby":"initEnergy",
+                    "pickfun":"all",
+                    "picknumber":-1,
+                    "calcField":"initEnergy",
+                    "aggregate":"sum"
+                },
+                "exam":{
+                    "ls":"selfCheck",
+                    "rs":"oppositeCheck",
+                    "lsscale":1,
+                    "rsscale":1.2,
+                    "op":"ge",
+                    "offset":200
+                }
+            },{
+                "selfCheck":{
                 "shape":"Self",
                 "pickby":"initEnergy",
-                "pickmode":"None",
-                "pickNumber":2,
-                "filter":"CunstomFunc",
-                "by":"currentEnergy",
-                "type":"Ratio",
-                "ExamFilter":"Over",
-                "examFactor":"initEnergy",
-                "scale":0.5,
-                "number":-1
-            },{
-                "shape":"SelfNineCeilSquare",
-                "filter":"CunstomFunc",
-                "by":"currentEnergy",
-                "type":"Magnitude",
-                "ExamFilter":"Over",
-                "magnitude":20,
-                "number":-1
-            }],
-        "costTarget":[{
+                "pickfun":"all",
+                "picknumber":"-1",
+                "calcField":"initEnergy",
+                "aggregate":"sum"
+            },
+            "exam":{
+                "ls":"selfCheck",
+                "rs":"Const",
+                "lsscale":1,
+                "rsscale":1,
+                "op":"ge",
+                "offset":50
+            }
+        }],
+        "cost":[{
             "shape":"SelfNineCeilSquare",
-            "filter":"All",
-            "by":"currentEnergy",
-            "number":-1,
-            "type":"Magnitude",
-            "magnitude":20
+            "pickby":"currentEnergy",
+            "pickfun":"all",
+            "picknumber":-1,
+            "scale":1,
+            "offset":20,
+            "costField":"currentEnergy"
+            },{
+                "shape":"Self",
+                "pickby":"initEnergy",
+                "pickfun":"all",
+                "picknumber":-1,
+                "scale":1,
+                "offset":50,
+                "costField":"initEnergy"
             }]
     }]
 }]
