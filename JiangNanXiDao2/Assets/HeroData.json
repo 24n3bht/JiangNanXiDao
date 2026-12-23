@@ -200,6 +200,9 @@
         }],
         "triggerCondition":[{
                 "shape":"Self",
+                "pickby":"initEnergy",
+                "pickmode":"None",
+                "pickNumber":2,
                 "filter":"CunstomFunc",
                 "by":"currentEnergy",
                 "type":"Ratio",
