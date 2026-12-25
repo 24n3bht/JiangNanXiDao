@@ -7,10 +7,7 @@
         "skillEffect":"Damage",
         "magnitude":10,
         "skillTarget":[{
-            "shape":"OppositeAll",
-            "by":"exist",
-            "filter":"All",
-            "number":-1
+            "from":"oppositeAll"
         }],
         "triggerPhrase":"OnRound"
     }]
@@ -22,10 +19,7 @@
         "skillEffect":"HealAfterDamage",
         "magnitude":5,
         "skillTarget":[{
-            "shape":"OppositeRow",
-            "by":"exist",
-            "filter":"All",
-            "number":-1
+            "from":"oppositeRow"
         }],
         "triggerPhrase":"OnRound"
     }]
@@ -38,26 +32,17 @@
         "triggerPhrase":"OnRound",
         "magnitude":5,
         "skillTarget":[{
-            "shape":"OppositeCol",
-            "by":"exist",
-            "filter":"All",
-            "number":-1
+            "from":"OppositeCol"
         }]
     },{
         "skillEffect":"Damage",
         "triggerPhrase":"OnDamage",
         "skillTarget":[{
-            "shape":"OppositeCol",
-            "by":"exist",
-            "filter":"All",
-            "number":-1
+            "from":"OppositeCol"
         }],
         "magnitude":5,
         "listenShape":[{
-            "shape":"Self",
-            "by":"exist",
-            "filter":"All",
-            "number":-1
+            "from":"Self"
         }]
     }]
 },{
@@ -69,10 +54,7 @@
         "skillEffect":"Heal",
         "magnitude":20,
         "skillTarget":[{
-            "shape":"SelfAll",
-            "by":"exist",
-            "filter":"All",
-            "number":-1
+            "from":"SelfAll"
         }]
     }]
 },{
@@ -82,10 +64,7 @@
     "Skills":[{
         "triggerPhrase":"OnDamage",
         "listenShape":[{
-            "shape":"SelfCrossShape",
-            "by":"exist",
-            "filter":"All",
-            "number":-1
+            "from":"SelfCrossShape"
         }],
         "magnitude":5,
         "skillEffect":"Protect"
@@ -98,17 +77,11 @@
         "triggerPhrase":"OnOppositeDeath",
         "magnitude":15,
         "skillTarget":[{
-            "shape":"Self",
-            "by":"exist",
-            "filter":"All",
-            "number":-1
+            "from":"Self"
         }],
         "skillEffect":"Heal",
         "listenShape":[{
-            "shape":"OppositeAll",
-            "by":"exist",
-            "filter":"All",
-            "number":-1
+            "from":"OppositeAll"
         }]
     }]
 },{
@@ -126,10 +99,7 @@
       "magnitude": 15,
       "skillEffect": "AddDamage",
       "listenShape":[{
-        "shape":"SelfNineCeilSquare",
-        "by":"exist",
-        "filter":"All",
-        "number":-1
+        "from":"SelfNineCeilSquare"
       }]
     }
   ]
@@ -140,28 +110,19 @@
     "Skills":[{
         "triggerPhrase":"OnSelfDeath",
         "skillTarget":[{
-            "shape":"SelfCol",
-            "by":"exist",
-            "filter":"All",
-            "number":-1
+            "from":"SelfCol"
         }],
         "skillEffect":"AddMagnitude",
         "magnitude":10,
         "listenShape":[{
-            "shape":"SelfAll",
-            "by":"exist",
-            "filter":"All",
-            "number":-1
+            "from":"SelfAll"
         }]
     },{
         "triggerPhrase":"OnRound",
         "magnitude":10,
         "skillEffect":"Damage",
         "skillTarget":[{
-            "shape":"OppositeCrossShape",
-            "by":"exist",
-            "filter":"All",
-            "number":-1
+            "from":"OppositeCrossShape"
         }]
     }]
 },{
@@ -171,87 +132,74 @@
     "Skills":[{
         "triggerPhrase":"OnDeath",
         "skillTarget":[{
-            "shape":"OppositeTShape",
-            "by":"exist",
-            "filter":"All",
-            "number":-1
+            "from":"OppositeTShape"
          }],
         "skillEffect":"MinusMagnitude",
         "magnitude":10,
         "listenShape":[{
-            "shape":"All",
-            "by":"exist",
-            "filter":"All",
-            "number":-1
+            "from":"All"
         }]
         },{
         "triggerPhrase":"OnRound",
         "skillEffect":"Destory",
         "skillTarget":[{
-            "shape":"OppositeNineCeilSquare",
-            "pickby":"currentEnergy",
-            "pickfun":"min",
-            "picknumber":1
-        }],
-        "check":[{
-                "oppositeCheck":{
-                    "shape":"OppositeAll",
-                    "pickby":"initEnergy",
-                    "pickfun":"max",
-                    "picknumber":2,
-                    "calcField":"currentEnergy",
-                    "aggregate":"sum"
-                },
-                "selfCheck":{
-                    "shape":"Self",
-                    "pickby":"initEnergy",
-                    "pickfun":"all",
-                    "picknumber":-1,
-                    "calcField":"initEnergy",
-                    "aggregate":"sum"
-                },
-                "exam":{
-                    "ls":"selfCheck",
-                    "rs":"oppositeCheck",
-                    "lsscale":1,
-                    "rsscale":1.2,
-                    "op":"ge",
-                    "offset":200
-                }
-            },{
-                "selfCheck":{
-                "shape":"Self",
-                "pickby":"initEnergy",
-                "pickfun":"all",
-                "picknumber":"-1",
-                "calcField":"initEnergy",
-                "aggregate":"sum"
+            "from":"OppositeNineCeilSquare",
+            "selects":["currentEnergy"],
+            "orderby":{
+                "field":"currentEnergy",
+                "asc":"true"
             },
-            "exam":{
-                "ls":"selfCheck",
-                "rs":"Const",
-                "lsscale":1,
-                "rsscale":1,
-                "op":"ge",
-                "offset":50
-            }
+            "limit":1
         }],
+        "where":{
+            "logicop":"And",
+            "condition":[{
+                "ls":{
+                "selects":["initEnergy"],
+                "from":"oppositeAll",
+                "orderby":{
+                    "field":"currentEnergy",
+                    "asc":"false"
+                },
+                "limit":2,
+                "aggregate":"sum"
+                },
+                "rs":{
+                    "selects":["initEnergy"],
+                    "from":"self"
+                },
+                "lsscale":1,
+                "rsscale":1.2,
+                "op":"ge",
+                "offset":200
+            },{
+            "ls":{
+                "selects":["initEnergy"],
+                "from":"Self"
+            },
+            "rs":{
+                "const":0
+            },
+            "lsscale":1,
+            "rsscale":1,
+            "op":"ge",
+            "offset":50
+            }]
+        },
         "cost":[{
-            "shape":"SelfNineCeilSquare",
-            "pickby":"currentEnergy",
-            "pickfun":"all",
-            "picknumber":-1,
+            "costheros":{
+                "from":"SelfNineCeilSquare"
+            },
             "scale":1,
             "offset":20,
             "costField":"currentEnergy"
             },{
-                "shape":"Self",
-                "pickby":"initEnergy",
-                "pickfun":"all",
-                "picknumber":-1,
-                "scale":1,
-                "offset":50,
-                "costField":"initEnergy"
+            "costheros":{
+                "from":"Self"
+            },
+            "scale":1,
+            "offset":50,
+            "costField":"initEnergy"
             }]
     }]
 }]

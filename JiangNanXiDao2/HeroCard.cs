@@ -13,21 +13,28 @@ namespace JiangNanXiDao2
 
         public class SkillInfo
         {
-            public class Query {
+            public class SQLRESULT {
+                public class Where {
+                    public LogicOP logicop;
+                    public 
+                }
+                public List<By> selects;
+                public Shape from;
+
                 public PickFun pickfun;
                 public By pickby;
                 public int picknumber;
                 public Shape shape;
                 public By whereby;
-                public Exam where;
+                public Judgement where;
             }
-            public class CalcCheck:Query {
+            public class CalcCheck:SQLRESULT {
                 public AggregateFun aggregate;
                 public By calcField;
             }
-            public class Exam {
-                public Check ls;
-                public Check rs;
+            public class Judgement {
+                public By ls;
+                public By rs;
                 public double lsscale;
                 public double rsscale;
                 public double offset;
@@ -36,10 +43,16 @@ namespace JiangNanXiDao2
             public class CheckAndExam {
                 public CalcCheck selfCheck;
                 public CalcCheck oppositeCheck;
-                public Exam exam;
+                public Judgement exam;
                 public Dictionary<Check, CalcCheck> sideDict;
+
+                public void BuildDict() {
+                    sideDict = new Dictionary<Check, CalcCheck>();
+                    if (exam.ls != null) sideDict[exam.ls] = this.selfCheck;
+                    if (exam.rs != null) sideDict[exam.rs] = this.oppositeCheck;
+                }
             }
-            public class Cost:Query {
+            public class Cost:SQLRESULT {
                 public double scale;
                 public int offset;
                 public By costField;
@@ -47,11 +60,11 @@ namespace JiangNanXiDao2
 
             public SkillEffect skillEffect;
             public int magnitude;
-            public List<Query> skillTarget;
+            public List<SQLRESULT> skillTarget;
             public Trigger triggerPhrase;
             public List<CheckAndExam> check;
             public Cost cost;
-            public List<Query> listenShape; 
+            public List<SQLRESULT> listenShape; 
         }
 
         public string heroName;

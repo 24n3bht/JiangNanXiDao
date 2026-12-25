@@ -40,4 +40,5 @@ namespace JiangNanXiDao2
     public enum Check { OppositeCheck, SelfCheck, Const}
     public enum ExamType { Magnitude, Ratio}
     public enum OP {ge, le , eq, gt, lt }
+    public enum LogicOP { And, Or, Not}
 }
