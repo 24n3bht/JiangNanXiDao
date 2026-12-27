@@ -152,8 +152,8 @@
             "limit":1
         }],
         "where":{
-            "logicop":"And",
-            "condition":[{
+            "logicop":["And"],
+            "conditions":[{
                 "ls":{
                 "selects":["initEnergy"],
                 "from":"oppositeAll",
@@ -177,16 +177,13 @@
                 "selects":["initEnergy"],
                 "from":"Self"
             },
-            "rs":{
-                "const":0
-            },
             "lsscale":1,
             "rsscale":1,
             "op":"ge",
             "offset":50
             }]
         },
-        "cost":[{
+        "costs":[{
             "costheros":{
                 "from":"SelfNineCeilSquare"
             },

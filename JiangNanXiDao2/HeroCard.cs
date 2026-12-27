@@ -7,66 +7,59 @@ using System.Text;
 using static JiangNanXiDao2.PlayField;
 
 namespace JiangNanXiDao2
-{
+{ 
     internal class HeroCard
     {
-
+        // 排序所需要的数据信息
+        public class OrderBy
+        {
+            public By field;
+            public bool asc;
+        }
+        // 从指定的shape中选择数据
+        public class SQL
+        {
+            public List<By> selects;
+            public Where where;
+            public Shape from;
+            public OrderBy orderby;
+            public int limit;
+            public AggregateFun aggregate;
+        }
+        // 条件判断所需要的数据，主要是用于where语句判断，到底要怎么选择
+        public class Query
+        {
+            public SQL ls;
+            public SQL rs;
+            public double lsscale;
+            public double rsscale;
+            public OP op;
+            public double offset;
+        }
+        // where语句需要的信息
+        public class Where
+        {
+            public List<LogicOP> logicop;
+            public List<Query> conditions;
+        }
+        // 触发技能需要付出的代价
+        public class Cost {
+            public SQL costRange;
+            public double offset;
+            public double scale;
+            public By costField;
+        }
+        // 存贮技能所需要的数据信息
         public class SkillInfo
         {
-            public class SQLRESULT {
-                public class Where {
-                    public LogicOP logicop;
-                    public 
-                }
-                public List<By> selects;
-                public Shape from;
-
-                public PickFun pickfun;
-                public By pickby;
-                public int picknumber;
-                public Shape shape;
-                public By whereby;
-                public Judgement where;
-            }
-            public class CalcCheck:SQLRESULT {
-                public AggregateFun aggregate;
-                public By calcField;
-            }
-            public class Judgement {
-                public By ls;
-                public By rs;
-                public double lsscale;
-                public double rsscale;
-                public double offset;
-                public OP op;
-            }
-            public class CheckAndExam {
-                public CalcCheck selfCheck;
-                public CalcCheck oppositeCheck;
-                public Judgement exam;
-                public Dictionary<Check, CalcCheck> sideDict;
-
-                public void BuildDict() {
-                    sideDict = new Dictionary<Check, CalcCheck>();
-                    if (exam.ls != null) sideDict[exam.ls] = this.selfCheck;
-                    if (exam.rs != null) sideDict[exam.rs] = this.oppositeCheck;
-                }
-            }
-            public class Cost:SQLRESULT {
-                public double scale;
-                public int offset;
-                public By costField;
-            }
-
             public SkillEffect skillEffect;
             public int magnitude;
-            public List<SQLRESULT> skillTarget;
             public Trigger triggerPhrase;
-            public List<CheckAndExam> check;
-            public Cost cost;
-            public List<SQLRESULT> listenShape; 
+            public Where target;
+            public List<Cost> costs;
         }
 
+        // hero数据信息
         public string heroName;
         public int initEnergy;
         public int currentEnergy;
@@ -89,7 +82,7 @@ namespace JiangNanXiDao2
                 foreach (var trigge in Game.triggerFields[downField]) {
                     if (trigge.triggerSkill.triggerPhrase == Trigger.OnOppositeDeath && (trigge.card.currentPosition.ownerPlayer != downField.currentHero.currentPosition.ownerPlayer))
                     {
-                        List<PlayField> effectedField = SkillLib.GetQuery(trigge.card, trigge.triggerSkill.skillTarget, currentPlayer,counterPlayer);
+                        List<PlayField> effectedField = SkillLib.GetQuery(trigge.card, trigge.triggerSkill.target, currentPlayer,counterPlayer);
                         EventInfos oppositeDownEvent = new EventInfos(currentPlayer, counterPlayer, trigge.triggerSkill, trigge.card, effectedField);
                         SkillLib.SkillDatabase[trigge.triggerSkill.skillEffect](oppositeDownEvent);
                     }
