@@ -162,7 +162,9 @@
                     "asc":"false"
                 },
                 "limit":2,
-                "aggregate":"sum"
+                "aggregate":{
+                    "fun":"sum",
+                    "field":"currentEnergy"
                 },
                 "rs":{
                     "selects":["initEnergy"],
@@ -172,7 +174,7 @@
                 "rsscale":1.2,
                 "op":"ge",
                 "offset":200
-            },{
+            }},{
             "ls":{
                 "selects":["initEnergy"],
                 "from":"Self"

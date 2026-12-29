@@ -132,9 +132,6 @@ namespace JiangNanXiDao2
             _ => throw new ArgumentOutOfRangeException(nameof(selectfactor))
         };
 
-        internal static (By by, int key)[] GetKeys(PlayField playField, List<By> bys) {
-            return bys.Select(by => (by, GetKey(playField, by))).ToArray();
-        }
         // 计算左右两边的关系
         internal static bool ParseOP(double leftSide, double rightSide, HeroCard.Query condition) => condition.op switch
         {
@@ -146,25 +143,23 @@ namespace JiangNanXiDao2
             _ => throw new ArgumentOutOfRangeException(nameof(condition))
         };
 
-        //计算右侧
-        internal static double ParseSQL(HeroCard.SQL sql, HeroCard triggeredHero, Player currentPlayer, Player counterPlayer) {
-            double result;
-            if (sql == null) { result = 0; }
-            var sqlDataBase = GetShape(triggeredHero, sql.from, currentPlayer, counterPlayer);
-            List<PlayField> queryList = new();
-
-
-            if (sql.where != null)
-                foreach (HeroCard.Query query in sql.where.conditions)
-                {
-                    var ls = ParseSQL(query.ls, triggeredHero, currentPlayer, counterPlayer);
-                    var rs = ParseSQL(query.rs, triggeredHero, currentPlayer, counterPlayer);
-                    queryList.AddRange(sqlDataBase.Where(f => ParseOP(ls, rs, query)).ToList());
-                }
-            else {
-                sqlDataBase.Select(f => GetKeys(f, sql.selects));
+        // 解析query语句
+        internal static IEnumerable<PlayField> ParseSQL(HeroCard.SQL sql, HeroCard triggeredHero, Player currentPlayer, Player counterPlayer) {
+            Dictionary<PlayField, IEnumerable<(By by, int value)>> dictSelect = new ();
+            var sqlData = GetShape(triggeredHero, sql.from, currentPlayer, counterPlayer);
+            if (sql.selects == null)
+            {
+                
             }
-            return result;
+            else 
+            {
+                foreach (PlayField playfield in sqlData) {
+                    dictSelect.Add(playfield, sql.selects.Select(by => (by, GetKey(playfield, by))));
+                }
+                var sortedDict = sql.orderby.asc == true ? dictSelect.OrderBy(d => GetKey(d.Key, sql.orderby.field)) : dictSelect.OrderByDescending(d => GetKey(d.Key, sql.orderby.field));
+                var gettedDict = sql.limit != null ? sortedDict.Take(sql.limit):sortedDict;
+                return gettedDict.Select(x => x.Key);
+            }
         }
         internal static List<PlayField> Max(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.SQLRESULT filter) {
             return fieldSets.Where(f => f.currentHero != null).
