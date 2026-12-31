@@ -4,19 +4,13 @@
     "cardType":"EffectHero",
     "Skills":[
         {
-            "skillEffect":"Damage",
-            "magnitude":10,
-            "skillTarget":{
-                "shape":"OppositeAll",
-                "selectors":[{
-                    "by":"exist",
-                    "filter":"All",
-                    "number":-1
-                }]
-            },
-            "triggerPhrase":"OnRound"
-        }
-    ]
+        "skillEffect":"Damage",
+        "magnitude":10,
+        "skillTarget":{
+            "from":"oppositeAll"
+        },
+        "triggerPhrase":"OnRound"
+    }]
 },{
     "heroName":"DuYu",
     "initEnergy":200,
@@ -25,12 +19,7 @@
         "skillEffect":"HealAfterDamage",
         "magnitude":5,
         "skillTarget":{
-            "shape":"OppositeRow",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
+            "from":"oppositeRow"
         },
         "triggerPhrase":"OnRound"
     }]
@@ -43,34 +32,19 @@
         "triggerPhrase":"OnRound",
         "magnitude":5,
         "skillTarget":{
-            "shape":"OppositeCol",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
+            "from":"OppositeCol"
         }
-   },{
+    },{
         "skillEffect":"Damage",
         "triggerPhrase":"OnDamage",
         "skillTarget":{
-            "shape":"OppositeCol",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
+            "from":"OppositeCol"
         },
         "magnitude":5,
-        "listenShape":{
-            "shape":"Self",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
-        }
-     }]
+        "listenShape":[{
+            "from":"Self"
+        }]
+    }]
 },{
     "heroName":"WangTanZhi",
     "initEnergy":180,
@@ -80,15 +54,9 @@
         "skillEffect":"Heal",
         "magnitude":20,
         "skillTarget":{
-            "shape":"SelfAll",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
+            "from":"SelfAll"
         }
     }]
-
 },{
     "heroName":"ZhangHua",
     "initEnergy":260,
@@ -96,12 +64,7 @@
     "Skills":[{
         "triggerPhrase":"OnDamage",
         "listenShape":{
-            "shape":"SelfCrossShape",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
+            "from":"SelfCrossShape"
         },
         "magnitude":5,
         "skillEffect":"Protect"
@@ -114,22 +77,12 @@
         "triggerPhrase":"OnOppositeDeath",
         "magnitude":15,
         "skillTarget":{
-            "shape":"Self",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
+            "from":"Self"
         },
         "skillEffect":"Heal",
-        "listenShape":{
-            "shape":"OppositeAll",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
-        }
+        "listenShape":[{
+            "from":"OppositeAll"
+        }]
     }]
 },{
     "heroName":"SiMaZhao",
@@ -146,12 +99,7 @@
       "magnitude": 15,
       "skillEffect": "AddDamage",
       "listenShape":{
-        "shape":"SelfNineCeilSquare",
-        "selectors":[{
-            "by":"exist",
-            "filter":"All",
-            "number":-1
-        }]
+        "from":"SelfNineCeilSquare"
       }
     }
   ]
@@ -162,34 +110,19 @@
     "Skills":[{
         "triggerPhrase":"OnSelfDeath",
         "skillTarget":{
-            "shape":"SelfCol",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
+            "from":"SelfCol"
         },
         "skillEffect":"AddMagnitude",
         "magnitude":10,
-        "listenShape":{
-            "shape":"SelfAll",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
-        }
+        "listenShape":[{
+            "from":"SelfAll"
+        }]
     },{
         "triggerPhrase":"OnRound",
         "magnitude":10,
         "skillEffect":"Damage",
         "skillTarget":{
-            "shape":"OppositeCrossShape",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
+            "from":"OppositeCrossShape"
         }
     }]
 },{
@@ -199,62 +132,73 @@
     "Skills":[{
         "triggerPhrase":"OnDeath",
         "skillTarget":{
-            "shape":"OppositeTShape",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
-        },
+            "from":"OppositeTShape"
+         },
         "skillEffect":"MinusMagnitude",
         "magnitude":10,
         "listenShape":{
-            "shape":"All",
-            "selectors":[{
-                "by":"exist",
-                "filter":"All",
-                "number":-1
-            }]
+            "from":"All"
         }
-    },{
+        },{
         "triggerPhrase":"OnRound",
         "skillEffect":"Destory",
         "skillTarget":{
-            "shape":"OppositeNineCeilSquare",
-            "selectors":[{
-                "by":"currentEnergy",
-                "filter":"Min",
-                "number":1
-            },{
-                "by":"initEnergy",
-                "filter":"Min",
-                "number":1
-            }]
-        },
-        "triggerCondition":{
-            "SelfStatus": {
-                "ExamCurrentEnergyType":"Ratio",
-                "ExamFilter":"Over",
-                "ExamMagnitude":0.5
+            "from":"OppositeNineCeilSquare",
+            "selects":["currentEnergy"],
+            "orderby":{
+                "field":"currentEnergy",
+                "asc":"true"
             },
-            "SelfGameStatus":{
-                "ConditionExamArea":"SelfNineCeilSquare",
-                "ExamAreaHeroFilter":"All",
-                "ExamCurrentEnergyType":"Magnitude",
-                "ExamFilter":"Over",
-                "ExamMagnitude":20
-            }
+            "limit":1
         },
-        "costTarget":[{
-            "shape":"SelfNineCeilSquare",
-            "selectors":[{
-                "filter":"All",
-                "number":-1
-            }],
-            "cost":[{
-                "type":"Magnitude",
-                "magnitude":20
+        "where":{
+            "logicop":["And"],
+            "conditions":[{
+                "ls":{
+                "selects":["initEnergy"],
+                "from":"oppositeAll",
+                "orderby":{
+                    "field":"currentEnergy",
+                    "asc":"false"
+                },
+                "limit":2,
+                "aggregate":{
+                    "fun":"sum",
+                    "field":"currentEnergy"
+                },
+                "rs":{
+                    "selects":["initEnergy"],
+                    "from":"self"
+                },
+                "lsscale":1,
+                "rsscale":1.2,
+                "op":"ge",
+                "offset":200
+            }},{
+            "ls":{
+                "selects":["initEnergy"],
+                "from":"Self"
+            },
+            "lsscale":1,
+            "rsscale":1,
+            "op":"ge",
+            "offset":50
             }]
-        }]
+        },
+        "costs":[{
+            "costheros":{
+                "from":"SelfNineCeilSquare"
+            },
+            "scale":1,
+            "offset":20,
+            "costField":"currentEnergy"
+            },{
+            "costheros":{
+                "from":"Self"
+            },
+            "scale":1,
+            "offset":50,
+            "costField":"initEnergy"
+            }]
     }]
 }]

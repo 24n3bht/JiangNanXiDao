@@ -18,13 +18,6 @@ namespace JiangNanXiDao2
             { SkillEffect.Destory,Destroy}
         };
 
-        internal static Dictionary<PickFun, Func<IEnumerable<PlayField>, HeroCard.SkillInfo.SQLRESULT, List<PlayField>>> FilterDatabase = new()
-        {
-            { PickFun.Min, Min},
-            { PickFun.Max,Max},
-            { PickFun.All, All},
-        };
-
         internal static void Heal(EventInfos eventInfos) {
             foreach (PlayField heroField in eventInfos.targetField) {
                 if (heroField.currentHero == null) continue;
@@ -78,7 +71,7 @@ namespace JiangNanXiDao2
                         if (trigger.triggerSkill.skillEffect == SkillEffect.Damage) {
                             HeroCard.SkillInfo triggeredSkill = playField.currentHero.Skills.FirstOrDefault(s => s.skillEffect == SkillEffect.Damage);
                             if (triggeredSkill == null) continue;
-                            List<PlayField> targetField = GetQuery(playField.currentHero, triggeredSkill.skillTarget, eventInfos.currentPlayer, eventInfos.counterPlayer);
+                            List<PlayField> targetField = GetQuery(playField.currentHero, triggeredSkill.target.conditions, eventInfos.currentPlayer, eventInfos.counterPlayer);
                             EventInfos damageInfo = new EventInfos(eventInfos.currentPlayer, eventInfos.counterPlayer, triggeredSkill,playField.currentHero,targetField);
                             Damage(damageInfo);
                         }
@@ -143,71 +136,41 @@ namespace JiangNanXiDao2
             _ => throw new ArgumentOutOfRangeException(nameof(condition))
         };
 
+        internal static double ParseAggregate(IEnumerable<PlayField> playFields, AggregateFun fun, By by) => fun switch
+        {
+            AggregateFun.sum => playFields.Aggregate(0.0, (acc, x) => GetKey(x, by) + acc),
+            AggregateFun.min => playFields.Min(f => GetKey(f,by)),
+            AggregateFun.max => playFields.Max(f => GetKey(f, by)),
+            _=> throw new ArgumentOutOfRangeException(nameof(fun))
+        }; 
         // 解析query语句
         internal static IEnumerable<PlayField> ParseSQL(HeroCard.SQL sql, HeroCard triggeredHero, Player currentPlayer, Player counterPlayer) {
             Dictionary<PlayField, IEnumerable<(By by, int value)>> dictSelect = new ();
             var sqlData = GetShape(triggeredHero, sql.from, currentPlayer, counterPlayer);
-            if (sql.selects == null)
+            if (sql.where != null)
             {
-                
+                var condition = sql.where.conditions[0];
+                var lsidePlayFields = ParseSQL(condition.ls, triggeredHero, currentPlayer, counterPlayer);
+                var rsidePlayFields = condition.rs is not SQL ? ParseSQL(condition.rs, triggeredHero, currentPlayer, counterPlayer) : null;
+                var rsideCalc = rsidePlayFields is null ? 0.0 : ParseAggregate(rsidePlayFields, condition.rs.aggregate.fun, condition.rs.aggregate.field[0]);
+                return lsidePlayFields.Where(f => ParseOP(GetKey(f, condition.ls.selects[0]), rsideCalc, condition));
             }
             else 
             {
                 foreach (PlayField playfield in sqlData) {
-                    dictSelect.Add(playfield, sql.selects.Select(by => (by, GetKey(playfield, by))));
+                    if (playfield.currentHero is null) continue;
+                    if (sql.selects is null)
+                        dictSelect.Add(playfield, null);
+                    else 
+                        dictSelect.Add(playfield, sql.selects.Select(by => (by, GetKey(playfield, by))));
                 }
-                var sortedDict = sql.orderby.asc == true ? dictSelect.OrderBy(d => GetKey(d.Key, sql.orderby.field)) : dictSelect.OrderByDescending(d => GetKey(d.Key, sql.orderby.field));
-                var gettedDict = sql.limit != null ? sortedDict.Take(sql.limit):sortedDict;
+                var sortedDict = sql.orderby.asc is true ? dictSelect.OrderBy(d => GetKey(d.Key, sql.orderby.field)) : dictSelect.OrderByDescending(d => GetKey(d.Key, sql.orderby.field));
+                var gettedDict = sql.limit is > 0 ? sortedDict.Take(sql.limit):sortedDict;
                 return gettedDict.Select(x => x.Key);
-            }
-        }
-        internal static List<PlayField> Max(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.SQLRESULT filter) {
-            return fieldSets.Where(f => f.currentHero != null).
-                OrderByDescending(f => GetKey(f, filter.by)).
-                Take(filter.number).
-                ToList();
-        }
-        internal static List<PlayField> Min(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.SQLRESULT query) {
-            return fieldSets.Where(f => f.currentHero != null && ParseOP(GetKey(f, query.whereby))).
-                OrderBy(f => GetKey(f, query.pickby)).
-                Take(query.picknumber).
-                ToList();
-        }
-
-        internal static List<PlayField> All(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.SQLRESULT filter) {
-            return fieldSets.ToList();
-        }
-
-        internal static void ParseWhere(HeroCard hero, HeroCard.SkillInfo.Condition where, HeroCard.SkillInfo.CalcCheck calcCheck, Player currentPlayer, Player counterPlayer) {
-            switch (where.op)
-            {
-                case OP.ge:
-                    
-                    break;
-                case OP.le:
-                    break;
-                case OP.eq:
-                    break;
-                default:
-                    break;
             }
         }
         internal static float GetThreshold(HeroCard referenceHero, ExamType type, float magnitude) {
             return type == ExamType.Magnitude ? magnitude : magnitude * referenceHero.initEnergy;
-        }
-        internal static List<PlayField> CunstomFunc(IEnumerable<PlayField> fieldSets, HeroCard.SkillInfo.Filter filter) {
-            return fieldSets.Where(f => f.currentHero != null).
-                    Where(f => ParseOP(f, filter, GetThreshold(f.currentHero, filter.type, filter.magnitude))).
-                    Take(filter.number != -1 ? filter.number : int.MaxValue).
-                    ToList();
-        }
-
-        internal static List<PlayField> FieldFilter(List<PlayField> FieldSets, HeroCard.SkillInfo.SQLRESULT query) {
-            List<PlayField> filedSets = new List<PlayField>();
-            if (query.picknumber == -1 || query.pickfun == PickFun.All)
-                return FieldSets;
-            else
-                return filedSets.AddRange(FilterDatabase[query.pickfun](FieldSets, query));
         }
 
         // 从shape编译成位置信息
@@ -292,6 +255,9 @@ namespace JiangNanXiDao2
             }
             return gettedField;
         }
+        internal static List<PlayField> GetQuery(HeroCard referenceHero, HeroCard.SQL sql, Player currentPlayer, Player counterPlayer) {
+            return ParseSQL(sql, referenceHero, currentPlayer, counterPlayer).ToList();
+        }
         internal static List<PlayField> GetQuery(HeroCard referenceHero, IEnumerable<HeroCard.Query> conditions, Player currentPlayer, Player counterPlayer) {
             List<PlayField> playFields = new List<PlayField>();
             foreach (HeroCard.Query condition in conditions) {
@@ -299,20 +265,8 @@ namespace JiangNanXiDao2
                 var rquery = condition.rs;
 
                 var selectedField = GetShape(referenceHero, lquery.from, currentPlayer, counterPlayer);
-                var queryFiled = selectedField.Where(f => ParseOP(GetKey(f, lquery.selects), GetKey(f, lquery.selects), condition));
-                var filterField = FieldFilter(selectedField, (HeroCard.SkillInfo.Filter)condition);
-                playFields.AddRange(filterField);
             }
             return playFields;
-        }
-        internal static bool CheckTriggerCondition(HeroCard checkObject, List<HeroCard.SkillInfo.SQLRESULT> filters, Player currentPlayer, Player counterPlayer) {
-            bool ConditionSatisfied = true;
-
-            foreach (HeroCard.SkillInfo.SQLRESULT filter in filters) {
-                var examField = GetShape(checkObject, filter.shape, currentPlayer, counterPlayer);
-                var satisfiedField = FilterDatabase[filter.filter](examField, filter);
-            }
-            return ConditionSatisfied;
         }
     }
 }

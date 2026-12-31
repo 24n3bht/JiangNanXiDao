@@ -6,9 +6,9 @@
         {
         "skillEffect":"Damage",
         "magnitude":10,
-        "skillTarget":[{
+        "skillTarget":{
             "from":"oppositeAll"
-        }],
+        },
         "triggerPhrase":"OnRound"
     }]
 },{
@@ -18,9 +18,9 @@
     "Skills":[{
         "skillEffect":"HealAfterDamage",
         "magnitude":5,
-        "skillTarget":[{
+        "skillTarget":{
             "from":"oppositeRow"
-        }],
+        },
         "triggerPhrase":"OnRound"
     }]
 },{
@@ -31,15 +31,15 @@
         "skillEffect":"Damage",
         "triggerPhrase":"OnRound",
         "magnitude":5,
-        "skillTarget":[{
+        "skillTarget":{
             "from":"OppositeCol"
-        }]
+        }
     },{
         "skillEffect":"Damage",
         "triggerPhrase":"OnDamage",
-        "skillTarget":[{
+        "skillTarget":{
             "from":"OppositeCol"
-        }],
+        },
         "magnitude":5,
         "listenShape":[{
             "from":"Self"
@@ -53,9 +53,9 @@
         "triggerPhrase":"OnRound",
         "skillEffect":"Heal",
         "magnitude":20,
-        "skillTarget":[{
+        "skillTarget":{
             "from":"SelfAll"
-        }]
+        }
     }]
 },{
     "heroName":"ZhangHua",
@@ -63,9 +63,9 @@
     "cardType":"EffectHero",
     "Skills":[{
         "triggerPhrase":"OnDamage",
-        "listenShape":[{
+        "listenShape":{
             "from":"SelfCrossShape"
-        }],
+        },
         "magnitude":5,
         "skillEffect":"Protect"
     }]
@@ -76,9 +76,9 @@
     "Skills":[{
         "triggerPhrase":"OnOppositeDeath",
         "magnitude":15,
-        "skillTarget":[{
+        "skillTarget":{
             "from":"Self"
-        }],
+        },
         "skillEffect":"Heal",
         "listenShape":[{
             "from":"OppositeAll"
@@ -98,9 +98,9 @@
       "triggerPhrase": "ListenDamage",
       "magnitude": 15,
       "skillEffect": "AddDamage",
-      "listenShape":[{
+      "listenShape":{
         "from":"SelfNineCeilSquare"
-      }]
+      }
     }
   ]
 },{
@@ -109,9 +109,9 @@
     "cardType":"EffectHero",
     "Skills":[{
         "triggerPhrase":"OnSelfDeath",
-        "skillTarget":[{
+        "skillTarget":{
             "from":"SelfCol"
-        }],
+        },
         "skillEffect":"AddMagnitude",
         "magnitude":10,
         "listenShape":[{
@@ -121,9 +121,9 @@
         "triggerPhrase":"OnRound",
         "magnitude":10,
         "skillEffect":"Damage",
-        "skillTarget":[{
+        "skillTarget":{
             "from":"OppositeCrossShape"
-        }]
+        }
     }]
 },{
     "heroName":"JiaNanFeng",
@@ -131,18 +131,18 @@
     "cardType":"EffectHero",
     "Skills":[{
         "triggerPhrase":"OnDeath",
-        "skillTarget":[{
+        "skillTarget":{
             "from":"OppositeTShape"
-         }],
+         },
         "skillEffect":"MinusMagnitude",
         "magnitude":10,
-        "listenShape":[{
+        "listenShape":{
             "from":"All"
-        }]
+        }
         },{
         "triggerPhrase":"OnRound",
         "skillEffect":"Destory",
-        "skillTarget":[{
+        "skillTarget":{
             "from":"OppositeNineCeilSquare",
             "selects":["currentEnergy"],
             "orderby":{
@@ -150,7 +150,7 @@
                 "asc":"true"
             },
             "limit":1
-        }],
+        },
         "where":{
             "logicop":["And"],
             "conditions":[{

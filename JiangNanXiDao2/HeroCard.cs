@@ -16,6 +16,10 @@ namespace JiangNanXiDao2
             public By field;
             public bool asc;
         }
+        public class AggregateInfo {
+            public AggregateFun fun;
+            public List<By> field;
+        }
         // 从指定的shape中选择数据
         public class SQL
         {
@@ -24,7 +28,7 @@ namespace JiangNanXiDao2
             public Shape from;
             public OrderBy orderby;
             public int limit;
-            public AggregateFun aggregate;
+            public AggregateInfo aggregate;
         }
         // 条件判断所需要的数据，主要是用于where语句判断，到底要怎么选择
         public class Query
@@ -55,6 +59,7 @@ namespace JiangNanXiDao2
             public SkillEffect skillEffect;
             public int magnitude;
             public Trigger triggerPhrase;
+            public SQL skillTarget;
             public Where target;
             public List<Cost> costs;
         }
@@ -82,12 +87,12 @@ namespace JiangNanXiDao2
                 foreach (var trigge in Game.triggerFields[downField]) {
                     if (trigge.triggerSkill.triggerPhrase == Trigger.OnOppositeDeath && (trigge.card.currentPosition.ownerPlayer != downField.currentHero.currentPosition.ownerPlayer))
                     {
-                        List<PlayField> effectedField = SkillLib.GetQuery(trigge.card, trigge.triggerSkill.target, currentPlayer,counterPlayer);
+                        List<PlayField> effectedField = SkillLib.GetQuery(trigge.card, trigge.triggerSkill.target.conditions, currentPlayer,counterPlayer);
                         EventInfos oppositeDownEvent = new EventInfos(currentPlayer, counterPlayer, trigge.triggerSkill, trigge.card, effectedField);
                         SkillLib.SkillDatabase[trigge.triggerSkill.skillEffect](oppositeDownEvent);
                     }
                     else if (trigge.triggerSkill.triggerPhrase == Trigger.OnSelfDeath && (trigge.card.currentPosition.ownerPlayer == downField.position.ownerPlayer)) {
-                        List<PlayField> effectedField = SkillLib.GetQuery(trigge.card, trigge.triggerSkill.skillTarget, currentPlayer, counterPlayer);
+                        List<PlayField> effectedField = SkillLib.GetQuery(trigge.card, trigge.triggerSkill.target.conditions, currentPlayer, counterPlayer);
                         EventInfos selfDownEvent = new EventInfos(currentPlayer, counterPlayer, trigge.triggerSkill, trigge.card, effectedField);
                         SkillLib.SkillDatabase[trigge.triggerSkill.skillEffect](selfDownEvent);
                     }

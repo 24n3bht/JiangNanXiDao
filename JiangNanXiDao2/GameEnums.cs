@@ -36,7 +36,7 @@ namespace JiangNanXiDao2
     public enum By { exist, currentEnergy, initEnergy}
     //选择器
     public enum PickFun { All, Min, Max, CunstomFunc }
-    public enum AggregateFun {sum }
+    public enum AggregateFun {sum, min, max }
     public enum Check { OppositeCheck, SelfCheck, Const}
     public enum ExamType { Magnitude, Ratio}
     public enum OP {ge, le , eq, gt, lt }
